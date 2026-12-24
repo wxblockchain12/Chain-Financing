@@ -457,7 +457,7 @@
 | RK-28 车辆销售款未全部收回 | 外销收款合计；已出库车辆外销单价 | 平台计算 | REC＋SO＋WO＋IM＋平台·M11 | REC.entry.amountreceived（sourcebillid→SO/WO）；SO.deal_price；WO.vehicles.deal_price；IM.vehicles.vin（biztype＝H） | 只看已外销出库车辆，收款合计低于外销单价（合计）即提示 | ✅ 有值 | — |
 | RK-29 外销收款方不一致 | 外销收款的收款方；外销卖方 | 平台计算 | REC＋SO＋WO | REC.openorg_id/name；SO/WO.org_id/name（REC.sourcebillid→SO/WO） | 收款方≠外销卖方即触发；付款方不比较 | ✅ 有值 | 已确认（11-30）：按名称比对 |
 | RK-31 保险未足额覆盖 | 保单保险覆盖率；应收账款保险覆盖率 | 平台计算 | INS＋BL＋PI＋平台·M11 | 按 M13／M3 口径：INS.sum_insured、currency_number、bls.bl_id；BL.vehicles.vin、shipment_date；PI.vehicles.amount | 按 M13／M3 口径；覆盖率低于 100% 即提示 | ✅ 有值 | — |
-| RK-32 保单信息与基础交易不一致 | 被保险人；覆盖车辆主合同卖方；价格条款 | 平台计算 | INS＋BL＋PI＋DO | INS.insured_party、bls.bl_id→BL.vehicles.vin；DO.seller_name、incoterms | 被保险人≠主合同卖方即提示；价格条款非 CIF/CIP 不比较 | ✅ 有值 | 已确认（11-30）：被保险人按名称比对 |
+| RK-32 保单信息与基础交易不一致 | 被保险人、覆盖车辆的主合同买方、价格条款 | 平台计算 | INS＋BL＋PI＋DO | INS.insured_party、INS.bls.bl_id→BL.id、BL.vehicles.vin、PI.vehicles.vin、PI.srcbillid→DO.id、DO.vehicles.vin、DO.contract_date、DO.buyer_name、DO.incoterms | 按 [RK-32](运营端/M8-风控预警/01-风控预警-PRD.md#RK-32) 逐车确定主合同。仅对 CIF、CIP 合同按名称比较 INS.insured_party 与 DO.buyer_name | ✅ 有值 | 未开票时按 VIN 和主合同日期取主合同 |
 | RK-35 同一车辆被多张保单覆盖 | 覆盖本车的保单数 | 平台计算 | INS＋BL | INS.bls.bl_id→BL.vehicles.vin | 本车经关联提单出现在两张及以上保单即触发 | ✅ 有值 | — |
 | RK-33 交易流水号重复 | 交易流水号 | 平台计算 | PAY＋REC | PAY.txnno；REC.entry.txnno | 同一流水号（不分大小写、忽略空格）出现在两条及以上收付登记即触发 | ✅ 有值 | REC 按明细行拆分时，同一收款单内重复流水号也会触发 |
 
