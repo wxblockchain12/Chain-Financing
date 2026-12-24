@@ -126,7 +126,7 @@ TP.addCopy({
 "保险覆盖率低于 100%（应收账款在全部车辆已装船后判断）。": "Insurance coverage is below 100%.",
 "保单信息与基础交易不一致": "Policy information differs from underlying transaction",
 "一张保单": "A policy",
-"被保险人与覆盖车辆的主合同卖方不一致（CIF、CIP 条款）。": "The insured differs from the seller of the covered vehicles' main contract (CIF or CIP terms).",
+"只核对保单覆盖车辆的 CIF 或 CIP 主合同。被保险人名称与任一份主合同的买方名称不一致时，整张保单触发一次，每份不一致的合同只计一项差异。投保人不参与比较。": "Only main contracts with CIF or CIP terms for the covered vehicles are checked. If the insured’s name differs from the buyer’s name on any such contract, the rule triggers once per policy. Each mismatched contract counts once. The policyholder’s name is excluded from the comparison.",
 "交易流水号重复": "Duplicate transaction reference",
 "一个交易流水号": "A transaction number",
 "同一交易流水号出现在两笔及以上不同的已采信收付记录中。": "The same transaction reference appears in two or more adopted payment records.",
