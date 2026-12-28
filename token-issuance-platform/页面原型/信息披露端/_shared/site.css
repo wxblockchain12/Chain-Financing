@@ -191,7 +191,7 @@ html[data-lang="en"] .issuers.whole .ec-asof{text-wrap:balance}
 .dlg:focus,.wpop:focus,.viewer:focus{outline:none}
 .dx{position:absolute;right:18px;top:16px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--wave-muted-ink)}
 .dx:hover{background:var(--wave-tile);color:var(--wave-ink)}
-.dsteps{list-style:none;margin:0;padding:0 40px 14px 0;display:flex;gap:18px;font-size:12px;color:var(--wave-muted-ink);border-bottom:1px solid var(--wave-line-faint)}
+.dsteps{list-style:none;margin:0;padding:0 40px 14px 0;display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--wave-muted-ink);border-bottom:1px solid var(--wave-line-faint)}
 .dsteps li{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .dsteps i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--wave-line);font-size:11px;font-weight:700}
 .dsteps li.done{color:var(--wave-copy)}

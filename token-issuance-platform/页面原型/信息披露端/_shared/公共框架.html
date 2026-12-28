@@ -1,8 +1,8 @@
 <!-- 公共框架（公共规则 DISC-05、DISC-08）：连接钱包与核实结果、当前钱包面板、资格变化、文件预览与下载。阶段 1 交付，三页共用；源文字为中文，英文由 build.py 按 译文.json 生成。 -->
-<div class="screen" data-screen="connect" data-nav="home" data-group="公共框架 · 连接钱包" data-title="第 1 步 · 连接钱包" data-bg="home" data-close="home">
+<div class="screen" data-screen="connect" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="第 1 步 · 连接钱包" data-bg="home" data-close="home">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/home" aria-label="关闭">×</a><ol class="dsteps"><li class="on" aria-current="step"><i>1</i>连接钱包</li><li class=""><i>2</i>确认签名</li><li class=""><i>3</i>验证签名</li><li class=""><i>4</i>登录结果</li></ol><div class="dh"><h2>连接钱包登录</h2></div><p class="dp">连接钱包并完成一次登录签名后，按身份资料判断可阅读的内容。不登录也可以继续阅读公开内容。</p><p class="dnote">连接钱包不会创建账户，也不需要提交认证资料。</p><div class="da"><a class="pill" href="#/home">取消</a><a class="pill solid" href="#/connect-wallet">连接钱包</a></div></div></div>
 </div><!--/screen-->
-<div class="screen" data-screen="connect-wallet" data-nav="home" data-group="公共框架 · 连接钱包" data-title="第 2 步 · 确认登录签名" data-bg="home" data-close="connect-cancel">
+<div class="screen" data-screen="connect-wallet" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="第 2 步 · 确认登录签名" data-bg="home" data-close="connect-cancel">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/connect-cancel" aria-label="关闭">×</a><ol class="dsteps"><li class="done"><i>1</i>连接钱包</li><li class="on" aria-current="step"><i>2</i>确认签名</li><li class=""><i>3</i>验证签名</li><li class=""><i>4</i>登录结果</li></ol><div class="dh"><h2>确认登录签名</h2></div><div class="fgrid"><div class="f"><span>钱包地址</span><b><span class="mono" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</span></b></div><div class="f"><span>网络</span><b><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>示例 EVM 网络</b></div></div><p class="dnote">本次将请求一次登录签名。签名只用于证明你拥有该钱包，不发起交易、不消耗 gas，也不转移或授权任何资产。</p><div class="da"><a class="pill" href="#/connect-cancel">取消</a><a class="pill solid" href="#/connect-verify">确认签名</a></div></div></div>
 </div><!--/screen-->
 <div class="screen" data-screen="connect-verify" data-nav="home" data-group="公共框架 · 连接钱包" data-title="第 3 步 · 验证签名" data-bg="home" data-wallet="0x8A…3F21" data-wallet-panel="connect-verify">
@@ -17,11 +17,52 @@
 <div class="screen" data-screen="verify-unconfirmed" data-nav="home" data-group="公共框架 · 连接钱包" data-title="登录结果 · 暂时无法确认可查看的内容（仅显示公开内容）" data-bg="home" data-close="home-revert" data-wallet="0x8A…3F21" data-wallet-panel="wallet-stale">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/home-revert" aria-label="关闭">×</a><ol class="dsteps"><li class="done"><i>1</i>连接钱包</li><li class="done"><i>2</i>确认签名</li><li class="done"><i>3</i>验证签名</li><li class="on" aria-current="step"><i>4</i>登录结果</li></ol><div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>暂时无法确认可查看的内容</h2></div><p class="dp">现在仅显示公开内容，与未登录时相同。身份资料更新后会自动重新判断。</p><div class="fgrid"><div class="f"><span>登录钱包地址</span><b><span class="mono" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</span></b></div><div class="f"><span>登录网络</span><b><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>示例 EVM 网络</b></div></div><p class="dtime">身份资料最近成功取得 <b>2026-12-09 09:00</b>（UTC+08:00）</p><div class="da"><a class="pill" data-logout href="#/home">退出登录</a><a class="pill solid" href="#/home-revert">继续阅读</a></div></div></div>
 </div><!--/screen-->
-<div class="screen" data-screen="connect-cancel" data-nav="home" data-group="公共框架 · 连接钱包" data-title="登录未完成（取消连接、取消或拒绝签名、验签失败）" data-bg="home" data-close="home">
-<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/home" aria-label="关闭">×</a><div class="dh"><span class="rmark" aria-hidden="true">—</span><h2>登录未完成</h2></div><p class="dp">本次连接或签名没有完成，未登录。公开内容可以继续阅读。</p><div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新登录</a></div></div></div>
+<div class="screen" data-screen="connect-cancel" data-public data-notice data-nav="home" data-group="公共框架 · 连接钱包" data-title="登录未完成 · 发起后取消或签名前关闭" data-connect="connect" data-close="home">
+<div class="wrap revert-wrap"><div class="revert login-notice" role="status" tabindex="-1">
+  <b>登录未完成</b>
+  <a class="pill" href="#/home">继续阅读公开内容</a>
+  <a class="link" href="#/connect">重新连接</a>
+</div></div>
 </div><!--/screen-->
-<div class="screen" data-screen="connect-fail" data-nav="home" data-group="公共框架 · 连接钱包" data-title="连接失败（没有可用钱包、钱包锁定或无法唤起）· 代表性异常" data-bg="home" data-close="home">
-<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/home" aria-label="关闭">×</a><div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div><p class="dp">没有可用的钱包，或钱包已锁定、无法唤起。可以重新连接，或继续阅读公开内容。</p><div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新连接</a></div></div></div>
+<div class="screen" data-screen="connect-refused" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="连接失败 · 钱包拒绝连接" data-bg="home" data-close="home">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/home" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">钱包拒绝了连接请求，本次未登录。</p>
+  <div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="connect-fail" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="连接失败 · 无可用钱包" data-bg="home" data-close="home">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/home" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">未找到可用的钱包，本次未登录。</p>
+  <div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="connect-locked" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="连接失败 · 钱包锁定" data-bg="home" data-close="home">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/home" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">钱包已锁定，本次未登录。请解锁钱包后重试。</p>
+  <div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="connect-launch" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="连接失败 · 无法唤起钱包" data-bg="home" data-close="home">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/home" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">无法打开钱包，本次未登录。</p>
+  <div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="sign-fail" data-public data-nav="home" data-group="公共框架 · 连接钱包" data-title="签名登录未完成 · 拒绝签名、验签失败或签名地址不一致" data-bg="home" data-close="home">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="登录未完成" tabindex="-1">
+  <a class="dx" href="#/home" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>登录未完成</h2></div>
+  <p class="dp">登录签名未完成或未通过验证。</p>
+  <div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新连接</a></div>
+</div></div>
 </div><!--/screen-->
 <div class="screen" data-screen="sign-changed" data-nav="home" data-group="公共框架 · 连接钱包" data-title="登录已中止（签名前钱包切换了地址或网络）" data-bg="home" data-close="home">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/home" aria-label="关闭">×</a><div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>登录已中止</h2></div><p class="dp">签名完成前，钱包中的地址或网络发生了变化，本次登录已中止。可以用钱包当前的地址重新登录。</p><div class="da"><a class="pill" href="#/home">继续阅读公开内容</a><a class="pill solid" href="#/connect">重新登录</a></div></div></div>

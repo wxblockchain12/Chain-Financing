@@ -771,22 +771,24 @@ S.append(screen('file-view-bl', '代币详情 · 文件预览与下载', '底层
 
 # ======================= 从代币详情连接钱包、当前钱包（复制公共框架画面） =======================
 FRAME = (SHARED / '公共框架.html').read_text(encoding='utf-8')
-LINKS = {'home': 'token', 'home-funder': 'token-funder', 'home-revert': 'token-revert', 'connect': 'token-connect',
-         'connect-wallet': 'token-connect-wallet', 'connect-verify': 'token-connect-verify', 'connect-ok': 'token-connect-ok',
-         'connect-cancel': 'token', 'wallet': 'token-wallet', 'wallet-stale': 'token-wallet-stale'}
+LOGIN = ('connect', 'connect-wallet', 'connect-verify', 'connect-ok', 'connect-cancel',
+         'connect-refused', 'connect-fail', 'connect-locked', 'connect-launch', 'sign-fail')
+PANELS = ('wallet', 'wallet-stale')
+LINKS = {'home': 'token', 'home-funder': 'token-funder', 'home-revert': 'token-revert'}
+LINKS.update({name: 'token-' + name for name in LOGIN + PANELS})
 
 def clone(src, group):
     m = re.search(r'(<div class="screen" data-screen="%s"[^>]*>)(.*?)</div><!--/screen-->' % re.escape(src), FRAME, re.S)
     tag_, body = m.group(1), m.group(2)
-    tag_ = re.sub(r'data-(screen|bg|close|wallet-panel)="([^"]+)"', lambda x: f'data-{x.group(1)}="{LINKS.get(x.group(2), x.group(2))}"', tag_)
+    tag_ = re.sub(r'data-(screen|bg|close|wallet-panel|connect)="([^"]+)"', lambda x: f'data-{x.group(1)}="{LINKS.get(x.group(2), x.group(2))}"', tag_)
     tag_ = tag_.replace('data-nav="home"', 'data-nav="tokens"')
     tag_ = re.sub(r'data-group="[^"]*"', f'data-group="{group}"', tag_)
     body = re.sub(r'href="#/([^"]+)"', lambda x: f'href="#/{LINKS.get(x.group(1), x.group(1))}"', body)
     return tag_ + body + '</div><!--/screen-->'
 
-for s in ('connect', 'connect-wallet', 'connect-verify', 'connect-ok'):
+for s in LOGIN:
     S.append(clone(s, '代币详情 · 连接钱包'))
-for s in ('wallet', 'wallet-stale'):
+for s in PANELS:
     S.append(clone(s, '代币详情 · 当前钱包'))
 
 OUT.write_text('\n'.join(S) + '\n', encoding='utf-8')

@@ -143,7 +143,7 @@
       }
     }
     if (e.key === 'Escape' && menu() && !menu().hidden) { closeMenu(); var b = document.querySelector('[data-lang-btn]'); if (b) b.focus(); return; }
-    if (e.key === 'Escape' && s && s.dataset.close && s.querySelector('.scrim,.wpop,.viewer')) go(leave(s, s.dataset.close));
+    if (e.key === 'Escape' && s && s.dataset.close && s.querySelector('.scrim,.wpop,.viewer,.login-notice')) go(leave(s, s.dataset.close));
   });
   /* 页面内链接（含页头导航、页脚）沿用当前语言与身份。弹层内链接以目标画面的身份为准。画面目录自己处理。 */
   document.addEventListener('click', function (e) {
@@ -214,6 +214,7 @@
   }, true);
   function sync() {
     var s = cur(); if (!s) return;
+    if (s.hasAttribute('data-public') && who !== 'public') setWho('public');
     var l = lang();
     document.documentElement.dataset.lang = l;
     document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
@@ -243,9 +244,11 @@
     if (d) {
       setTimeout(function () { if (activeOverlay === d) d.focus({ preventScroll: true }); }, 0);
     } else if (activeOverlay) {
-      if (overlayOpener && overlayOpener.getClientRects().length) overlayOpener.focus({ preventScroll: overlayOpener === btn });
+      if (!s.hasAttribute('data-notice') && overlayOpener && overlayOpener.getClientRects().length) overlayOpener.focus({ preventScroll: overlayOpener === btn });
       overlayOpener = null;
     }
+    var notice = s.querySelector('.login-notice');
+    if (notice) notice.focus({ preventScroll: true });
     activeOverlay = d;
     lastControl = null;
   }

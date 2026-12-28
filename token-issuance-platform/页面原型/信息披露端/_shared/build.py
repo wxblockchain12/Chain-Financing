@@ -22,6 +22,8 @@
   data-nav     所属主导航 home | issuers | tokens，同时决定画面归入哪个模块
   data-group   画面目录分组（页面），data-title 目录中的名称（状态 / 身份 / 步骤）
   data-wallet  已连接画面写缩略地址；data-wallet-panel 点页头地址打开的面板画面；data-connect 未连接时点按钮打开的画面
+  data-public  仅适用于未登录的画面，目录切入时恢复公众身份
+  data-notice  结果提示下方保留 data-close 指向的可操作公开正文
   data-bg      弹层画面的背景画面 ID：构建时把该画面内容复制到弹层之后，作为不可操作的背景
   data-close   弹层关闭（×、Esc、点面板外）后回到的画面
 源文件里一律写 href="#/画面ID"；目标在其他模块时，构建改写为 ../模块/页面.html#/画面ID。
@@ -172,6 +174,8 @@ def screen_who(sid, tags, demo, depth=0):
             if s == sid:
                 return w
     t = tags[sid]
+    if ' data-public' in t:
+        return 'public'
     panel = attr(t, 'data-wallet-panel')
     if panel and panel != sid and depth < 2:
         w = screen_who(panel, tags, demo, depth + 1)
@@ -232,7 +236,9 @@ def render(title, screens, inner, owner, mod=None):
             if v and a in ('data-bg', 'data-close', 'data-wallet-panel') and owner[v] != owner[sid]:
                 sys.exit(f'{sid}：{a}={v} 在其他模块，弹层与背景、关闭目标须在同一模块')
         bg = attr(tag, 'data-bg')
-        if bg:
+        if ' data-notice' in tag:
+            content += strip_ids(inner[attr(tag, 'data-close')])
+        elif bg:
             content = content + f'<div class="bg" inert aria-hidden="true">{strip_ids(inner[bg])}</div>'
         out.append(f'{tag}{relink(content)}</div>')
 

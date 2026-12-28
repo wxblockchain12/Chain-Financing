@@ -50,17 +50,64 @@
 <div class="screen" data-screen="detail-fail" data-nav="issuers" data-group="企业经营月度统计 · 全部明细" data-title="明细读取失败（代表性异常）" data-wallet="0x8A…3F21" data-wallet-panel="issuer-wallet">
 <div class="wrap page"><nav class="crumbs" aria-label="位置"><a href="#/home">首页</a><i>/</i><a href="#/issuers">发行企业</a><i>/</i><a href="#/issuer-funder">企业甲（演示）</a><i>/</i><span aria-current="page">经营统计全部明细</span></nav><div class="page-head"><div><h1>企业经营月度统计 · 全部明细</h1></div></div><div class="state-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert"/></svg><div><b>明细暂时无法取得</b><p>本次读取未成功，可重新读取或返回企业页。</p></div><div class="acts"><a class="pill" href="#/issuer-funder">返回企业页</a><button class="pill solid" type="button">重新读取</button></div></div></div>
 </div><!--/screen-->
-<div class="screen" data-screen="issuer-connect" data-nav="issuers" data-group="企业页 · 连接钱包" data-title="第 1 步 · 连接钱包" data-bg="issuer" data-close="issuer">
+<div class="screen" data-screen="issuer-connect" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="第 1 步 · 连接钱包" data-bg="issuer" data-close="issuer">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/issuer" aria-label="关闭">×</a><ol class="dsteps"><li class="on" aria-current="step"><i>1</i>连接钱包</li><li class=""><i>2</i>确认签名</li><li class=""><i>3</i>验证签名</li><li class=""><i>4</i>登录结果</li></ol><div class="dh"><h2>连接钱包登录</h2></div><p class="dp">连接钱包并完成一次登录签名后，按身份资料判断可阅读的内容。不登录也可以继续阅读公开内容。</p><p class="dnote">连接钱包不会创建账户，也不需要提交认证资料。</p><div class="da"><a class="pill" href="#/issuer">取消</a><a class="pill solid" href="#/issuer-connect-wallet">连接钱包</a></div></div></div>
 </div><!--/screen-->
-<div class="screen" data-screen="issuer-connect-wallet" data-nav="issuers" data-group="企业页 · 连接钱包" data-title="第 2 步 · 确认登录签名" data-bg="issuer" data-close="issuer">
-<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/issuer" aria-label="关闭">×</a><ol class="dsteps"><li class="done"><i>1</i>连接钱包</li><li class="on" aria-current="step"><i>2</i>确认签名</li><li class=""><i>3</i>验证签名</li><li class=""><i>4</i>登录结果</li></ol><div class="dh"><h2>确认登录签名</h2></div><div class="fgrid"><div class="f"><span>钱包地址</span><b><span class="mono" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</span></b></div><div class="f"><span>网络</span><b><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>示例 EVM 网络</b></div></div><p class="dnote">本次将请求一次登录签名。签名只用于证明你拥有该钱包，不发起交易、不消耗 gas，也不转移或授权任何资产。</p><div class="da"><a class="pill" href="#/issuer">取消</a><a class="pill solid" href="#/issuer-connect-verify">确认签名</a></div></div></div>
+<div class="screen" data-screen="issuer-connect-wallet" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="第 2 步 · 确认登录签名" data-bg="issuer" data-close="issuer-connect-cancel">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/issuer-connect-cancel" aria-label="关闭">×</a><ol class="dsteps"><li class="done"><i>1</i>连接钱包</li><li class="on" aria-current="step"><i>2</i>确认签名</li><li class=""><i>3</i>验证签名</li><li class=""><i>4</i>登录结果</li></ol><div class="dh"><h2>确认登录签名</h2></div><div class="fgrid"><div class="f"><span>钱包地址</span><b><span class="mono" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</span></b></div><div class="f"><span>网络</span><b><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>示例 EVM 网络</b></div></div><p class="dnote">本次将请求一次登录签名。签名只用于证明你拥有该钱包，不发起交易、不消耗 gas，也不转移或授权任何资产。</p><div class="da"><a class="pill" href="#/issuer-connect-cancel">取消</a><a class="pill solid" href="#/issuer-connect-verify">确认签名</a></div></div></div>
 </div><!--/screen-->
 <div class="screen" data-screen="issuer-connect-verify" data-nav="issuers" data-group="企业页 · 连接钱包" data-title="第 3 步 · 验证签名" data-bg="issuer" data-wallet="0x8A…3F21" data-wallet-panel="issuer-connect-verify">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><ol class="dsteps"><li class="done"><i>1</i>连接钱包</li><li class="done"><i>2</i>确认签名</li><li class="on" aria-current="step"><i>3</i>验证签名</li><li class=""><i>4</i>登录结果</li></ol><div class="dh"><h2>正在验证签名</h2></div><div class="wait"><span class="spin" aria-hidden="true"></span><div><b>正在验证签名</b><p>请在钱包中完成签名。验证完成前仅显示公开内容。</p></div></div><div class="fgrid"><div class="f"><span>钱包地址</span><b><span class="mono" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</span></b></div><div class="f"><span>网络</span><b><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>示例 EVM 网络</b></div></div></div></div>
 </div><!--/screen-->
 <div class="screen" data-screen="issuer-connect-ok" data-nav="issuers" data-group="企业页 · 连接钱包" data-title="第 4 步 · 资格有效（不另给结论或范围标签）" data-bg="issuer" data-close="issuer-funder" data-wallet="0x8A…3F21" data-wallet-panel="issuer-wallet">
 <div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接钱包登录" tabindex="-1"><a class="dx" href="#/issuer-funder" aria-label="关闭">×</a><ol class="dsteps"><li class="done"><i>1</i>连接钱包</li><li class="done"><i>2</i>确认签名</li><li class="done"><i>3</i>验证签名</li><li class="on" aria-current="step"><i>4</i>登录结果</li></ol><div class="dh"><span class="rmark ok" aria-hidden="true">✓</span><h2>已登录</h2></div><div class="fgrid"><div class="f"><span>登录钱包地址</span><b><span class="mono" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</span></b></div><div class="f"><span>登录网络</span><b><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>示例 EVM 网络</b></div><div class="f"><span>机构</span><b>示例机构 M（演示）</b></div></div><p class="dtime">身份资料定时同步 · 最近成功取得 <b>2026-12-10 09:00</b>（UTC+08:00）</p><div class="da"><a class="pill solid" href="#/issuer-funder">继续阅读</a></div></div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="issuer-connect-cancel" data-public data-notice data-nav="issuers" data-group="企业页 · 连接钱包" data-title="登录未完成 · 发起后取消或签名前关闭" data-connect="issuer-connect" data-close="issuer">
+<div class="wrap revert-wrap"><div class="revert login-notice" role="status" tabindex="-1">
+  <b>登录未完成</b>
+  <a class="pill" href="#/issuer">继续阅读公开内容</a>
+  <a class="link" href="#/issuer-connect">重新连接</a>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="issuer-connect-refused" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="连接失败 · 钱包拒绝连接" data-bg="issuer" data-close="issuer">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/issuer" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">钱包拒绝了连接请求，本次未登录。</p>
+  <div class="da"><a class="pill" href="#/issuer">继续阅读公开内容</a><a class="pill solid" href="#/issuer-connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="issuer-connect-fail" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="连接失败 · 无可用钱包" data-bg="issuer" data-close="issuer">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/issuer" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">未找到可用的钱包，本次未登录。</p>
+  <div class="da"><a class="pill" href="#/issuer">继续阅读公开内容</a><a class="pill solid" href="#/issuer-connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="issuer-connect-locked" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="连接失败 · 钱包锁定" data-bg="issuer" data-close="issuer">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/issuer" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">钱包已锁定，本次未登录。请解锁钱包后重试。</p>
+  <div class="da"><a class="pill" href="#/issuer">继续阅读公开内容</a><a class="pill solid" href="#/issuer-connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="issuer-connect-launch" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="连接失败 · 无法唤起钱包" data-bg="issuer" data-close="issuer">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="连接失败" tabindex="-1">
+  <a class="dx" href="#/issuer" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>连接失败</h2></div>
+  <p class="dp">无法打开钱包，本次未登录。</p>
+  <div class="da"><a class="pill" href="#/issuer">继续阅读公开内容</a><a class="pill solid" href="#/issuer-connect">重新连接</a></div>
+</div></div>
+</div><!--/screen-->
+<div class="screen" data-screen="issuer-sign-fail" data-public data-nav="issuers" data-group="企业页 · 连接钱包" data-title="签名登录未完成 · 拒绝签名、验签失败或签名地址不一致" data-bg="issuer" data-close="issuer">
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="登录未完成" tabindex="-1">
+  <a class="dx" href="#/issuer" aria-label="关闭">×</a>
+  <div class="dh"><span class="rmark warn" aria-hidden="true">!</span><h2>登录未完成</h2></div>
+  <p class="dp">登录签名未完成或未通过验证。</p>
+  <div class="da"><a class="pill" href="#/issuer">继续阅读公开内容</a><a class="pill solid" href="#/issuer-connect">重新连接</a></div>
+</div></div>
 </div><!--/screen-->
 <div class="screen" data-screen="issuer-wallet" data-nav="issuers" data-group="企业页 · 当前钱包" data-title="资格有效（不另给结论或范围标签）" data-bg="issuer-funder" data-close="issuer-funder" data-wallet="0x8A…3F21" data-wallet-panel="issuer-funder">
 <div class="wrap wanchor"><div class="wpop" role="dialog" aria-label="登录钱包" tabindex="-1"><div class="wp-h"><span class="wp-av"><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg></span><div><span>登录钱包地址</span><b class="mono wp-addr" title="0x8A3c5D9e1F2b4a6C8d0E7f9A1b3C5d7E9f0a3F21">0x8A3c…3F21</b><span>登录网络 · 示例 EVM 网络</span></div></div><div class="fgrid"><div class="f"><span>机构</span><b>示例机构 M（演示）</b></div></div><p class="dtime">身份资料定时同步 · 最近成功取得 <b>2026-12-10 09:00</b>（UTC+08:00）</p><div class="wp-a"><a class="pill solid" data-logout href="#/issuer">退出登录</a></div><p class="wp-foot">退出登录不会断开钱包插件与本站的连接，如需断开请在钱包插件中操作。</p></div></div>

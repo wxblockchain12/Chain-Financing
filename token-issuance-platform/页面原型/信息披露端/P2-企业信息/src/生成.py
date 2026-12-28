@@ -712,22 +712,24 @@ S.append(screen('detail-fail', '企业经营月度统计 · 全部明细', '明�
 
 # ======================= 从企业页连接钱包、当前钱包（复制公共框架画面） =======================
 FRAME = (SHARED / '公共框架.html').read_text(encoding='utf-8')
-LINKS = {'home': 'issuer', 'home-funder': 'issuer-funder', 'home-revert': 'issuer-revert', 'connect': 'issuer-connect',
-         'connect-wallet': 'issuer-connect-wallet', 'connect-verify': 'issuer-connect-verify', 'connect-ok': 'issuer-connect-ok',
-         'connect-cancel': 'issuer', 'wallet': 'issuer-wallet', 'wallet-stale': 'issuer-wallet-stale'}
+LOGIN = ('connect', 'connect-wallet', 'connect-verify', 'connect-ok', 'connect-cancel',
+         'connect-refused', 'connect-fail', 'connect-locked', 'connect-launch', 'sign-fail')
+PANELS = ('wallet', 'wallet-stale')
+LINKS = {'home': 'issuer', 'home-funder': 'issuer-funder', 'home-revert': 'issuer-revert'}
+LINKS.update({name: 'issuer-' + name for name in LOGIN + PANELS})
 
 def clone(src, group):
     m = re.search(r'(<div class="screen" data-screen="%s"[^>]*>)(.*?)</div><!--/screen-->' % re.escape(src), FRAME, re.S)
     tag, body = m.group(1), m.group(2)
-    tag = re.sub(r'data-(screen|bg|close|wallet-panel)="([^"]+)"', lambda x: f'data-{x.group(1)}="{LINKS.get(x.group(2), x.group(2))}"', tag)
+    tag = re.sub(r'data-(screen|bg|close|wallet-panel|connect)="([^"]+)"', lambda x: f'data-{x.group(1)}="{LINKS.get(x.group(2), x.group(2))}"', tag)
     tag = tag.replace('data-nav="home"', 'data-nav="issuers"')
     tag = re.sub(r'data-group="[^"]*"', f'data-group="{group}"', tag)
     body = re.sub(r'href="#/([^"]+)"', lambda x: f'href="#/{LINKS.get(x.group(1), x.group(1))}"', body)
     return tag + body + '</div><!--/screen-->'
 
-for s in ('connect', 'connect-wallet', 'connect-verify', 'connect-ok'):
+for s in LOGIN:
     S.append(clone(s, '企业页 · 连接钱包'))
-for s in ('wallet', 'wallet-stale'):
+for s in PANELS:
     S.append(clone(s, '企业页 · 当前钱包'))
 
 OUT.write_text('\n'.join(S) + '\n', encoding='utf-8')
