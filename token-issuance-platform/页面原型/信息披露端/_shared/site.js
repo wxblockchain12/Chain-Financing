@@ -62,6 +62,7 @@
   }
   /* 弹层关闭或其中的链接：以目标画面的身份为准；从“与身份无关的画面”打开的当前钱包面板，关闭后回到原画面 */
   function leave(s, id) {
+    if (s.dataset.nav === 'home' && s.querySelector('.wpop') && id === s.dataset.close) keepY = window.scrollY;
     if (panelReturn && panelReturn[0] === s.dataset.screen && base(id) === base(s.dataset.close || '')) { var r = panelReturn[1]; panelReturn = null; return r; }
     if (isModal(s)) adopt(id);
     return id;
@@ -120,6 +121,8 @@
     }
     if (menu() && !menu().hidden && !e.target.closest('[data-lang-wrap]') && !e.target.closest('#catalogue')) { closeMenu(); return; }
     if (e.target.closest('[data-wallet-btn]')) {
+      if (s.dataset.nav === 'home' && s.querySelector('.wpop')) return go(leave(s, s.dataset.close));
+      if (s.dataset.nav === 'home' && !s.dataset.bg && who !== 'public') keepY = window.scrollY;
       go(inLang(walletTarget(s)));
       return;
     }
@@ -147,6 +150,15 @@
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#catalogue')) return;
     var m = a.getAttribute('href').match(/^(?:\.\.\/[^?#]+(?:\?[^#]*)?)?#\/(.+)$/); if (!m) return;
     var s = cur(), id = inLang(decodeURIComponent(m[1]));
+    // DISC-09-A16：保留首页及阅读位置，只恢复页头登录入口。不要改写可复用的退出链接。
+    if (s && s.dataset.nav === 'home' && a.hasAttribute('data-logout')) {
+      e.preventDefault();
+      keepY = window.scrollY;
+      setWho('public');
+      overlayOpener = document.querySelector('[data-wallet-btn]');
+      go(panelReturn && pageKey(panelReturn[1]) === 'home' ? panelReturn[1] : id);
+      return;
+    }
     id = s && isModal(s) ? leave(s, id) : resolve(id);
     a.setAttribute('href', hrefOf(id));
   }, true);
@@ -212,6 +224,16 @@
     document.querySelectorAll('[data-lang-to]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.langTo === l ? 'true' : 'false'); });
     setMenu(s.hasAttribute('data-lang-open'));
     if (panelReturn && panelReturn[0] !== s.dataset.screen) panelReturn = null;
+    // 空、缺数据等首页共用钱包面板，面板下方沿用打开时的静态画面。
+    if (s.dataset.nav === 'home' && s.querySelector('.wpop')) {
+      var source = panelReturn && pageKey(panelReturn[1]) === 'home' ? panelReturn[1] : s.dataset.bg;
+      var bg = s.querySelector('.bg');
+      if ((bg.dataset.source || s.dataset.bg) !== source) {
+        var home = document.querySelector('.screen[data-screen="' + source + '"]');
+        bg.replaceChildren(...Array.from(home.children, node => node.cloneNode(true)));
+        bg.dataset.source = source;
+      }
+    }
     renderCatalogue();
     var cat = document.getElementById('catalogue');
     if (cat && keepCat) { cat.open = true; keepCat = false; }
@@ -221,7 +243,7 @@
     if (d) {
       setTimeout(function () { if (activeOverlay === d) d.focus({ preventScroll: true }); }, 0);
     } else if (activeOverlay) {
-      if (overlayOpener && overlayOpener.getClientRects().length) overlayOpener.focus();
+      if (overlayOpener && overlayOpener.getClientRects().length) overlayOpener.focus({ preventScroll: overlayOpener === btn });
       overlayOpener = null;
     }
     activeOverlay = d;

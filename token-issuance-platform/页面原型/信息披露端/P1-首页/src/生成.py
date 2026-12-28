@@ -160,7 +160,7 @@ for suffix in ('', '-gap'):
 out = ['<!-- 首页（DISC-09）：主视觉（区块链网络构图 + 平台统计）、发行企业展示、代币展示、追溯说明。由 生成.py 写出，勿手改。 -->\n']
 HERO = '<!--@include parts/home-hero.html-->'
 BODY = HERO + ISSUERS + TOKENS_INC + TRACE
-out.append(screen('home', '默认 · 公众', BODY))
+out.append(screen('home', '未登录 · 默认或主动退出后', BODY))
 # 已连接：首页内容与公众相同，只有页头显示钱包地址、钱包面板不同
 out.append(screen('home-funder', '已连接 · 资金方（首页内容与公众相同）', BODY, W + ' data-wallet-panel="wallet"'))
 out.append(screen('home-limited', '已连接 · 未获得阅读范围（首页内容不变）', BODY, W + ' data-wallet-panel="wallet-nomatch"'))
