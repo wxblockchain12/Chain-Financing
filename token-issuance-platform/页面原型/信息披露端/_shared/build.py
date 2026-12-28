@@ -252,6 +252,11 @@ def render(title, screens, inner, owner, mod=None):
     frame = (SHARED / 'frame.html').read_text(encoding='utf-8')
     # 首页单独加载主视觉，首页与企业信息共用通用波纹。全站离线件各内联一次。
     has_home = mod is None or mod == NAV_TO_MOD['home']
+    # 首页文件不输出通用同步说明。全站单文件由 home.css 按当前画面切换。
+    footer = r'<span class="sync-foot">\1</span>' if mod is None else r'<span>\1</span>'
+    if mod == NAV_TO_MOD['home']:
+        footer = ''
+    frame = re.sub(r'<!--@sync-foot-->(.*?)<!--@end-sync-foot-->', footer, frame, flags=re.S)
     frame = frame.replace('<!--@home-style-->', '\n<!--@style home.css-->' if has_home else '')
     frame = frame.replace('<!--@home-art-->', (SHARED / 'parts/home-art.svg').read_text(encoding='utf-8') if has_home else '')
     has_issuers = has_home or mod == NAV_TO_MOD['issuers']
@@ -311,12 +316,14 @@ OUT_JS = """<style>.out-toast{position:fixed;left:50%;bottom:28px;transform:tran
 def export_only(mod, out):
     """单模块离线件：内联该模块页面；画面目录本来只列本页画面；跨模块入口（含目录里的页面入口）改为提示。"""
     src = ROOT / FILE[mod]
-    out.write_text(src.read_text(encoding='utf-8'), encoding='utf-8')
+    page = src.read_text(encoding='utf-8')
+    out.write_text(page, encoding='utf-8')
     subprocess.run([sys.executable, str(SHARED / 'export.py'), str(out), str(out)], check=True)
     doc = out.read_text(encoding='utf-8')
     doc = doc.replace('</body>', OUT_JS.replace('__N__', json.dumps(OUT_NAMES, ensure_ascii=False)) + '</body>', 1)
     out.write_text(doc, encoding='utf-8')
-    return len(re.findall(r'<div class="screen"', doc))
+    # 按原页面统计，避免计入内联 disclosure.js 注释里的画面示例。
+    return page.count('<div class="screen"')
 
 
 if __name__ == '__main__':
