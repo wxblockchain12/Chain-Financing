@@ -367,14 +367,6 @@ html[data-lang="en"] .ctiles.c4 .kv:nth-child(n+5)>span{min-height:2.8em}
 .chart .grid{stroke:var(--wave-line);stroke-dasharray:3 5}
 .chart .ln{stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 .chart .ln.s2{stroke-dasharray:6 5}
-.point-values{table-layout:fixed;width:100%;border-collapse:collapse;margin:20px 0 0;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
-.point-values tr>*{padding:10px 0;border-top:1px solid var(--surface-line)}
-.point-values tr>:first-child{text-align:left;width:96px}
-.point-values thead th{font-size:12px;color:var(--slate)}
-.point-values tbody th{font-size:12px}
-.point-values .missing{color:var(--slate);background:var(--paper)}
-.point-values .is-month{background:var(--paper-blue);font-weight:700;color:var(--issuer-b)}
-.point-values .sw{margin:0 6px 3px 0}
 .panel[data-panes] .sw{height:3px;width:18px}
 .panel[data-panes] .sw.s2{background:repeating-linear-gradient(90deg,var(--chart-2) 0 7px,transparent 7px 11px)}
 .chart path.s1{fill:url(#bar-primary)}
@@ -391,7 +383,9 @@ html[data-lang="en"] .ctiles.c4 .kv:nth-child(n+5)>span{min-height:2.8em}
 .month-tip span{display:flex;gap:8px;align-items:baseline;margin-top:4px}
 .month-tip :is(.first,.second)::before{content:"";border-radius:2px;width:9px;height:9px;flex:none;background:var(--chart-1)}
 .month-tip .second::before{background:var(--chart-2)}
-.panel[data-panes] .month-plot{max-width:482px;margin:16px auto 0}
+.panel[data-panes] [data-pane-id]:not([hidden]){display:flex;flex:1;flex-direction:column;gap:16px}
+.panel[data-panes] .unit-l{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.panel[data-panes] .month-plot{width:100%;max-width:482px;margin:auto}
 .mcs{grid-template-rows:repeat(3,1fr);gap:10px}
 .mc{background:var(--paper);grid-template-columns:minmax(108px,30%) 1fr;align-items:center;padding:18px 16px}
 .mc-h{gap:8px}
@@ -4288,9 +4282,7 @@ document.addEventListener('click', function (e) {
       current = -1;
       tip.replaceChildren();
       box.classList.remove('reading');
-      table?.querySelectorAll('.is-month').forEach(c => c.classList.remove('is-month'));
     }
-    const table = box.nextElementSibling;
     function read(index) {
       if (index === current) return;
       if (index < 0 || index >= ticks.length) return close();
@@ -4300,9 +4292,6 @@ document.addEventListener('click', function (e) {
       if (dismiss && dismiss !== close) dismiss();
       dismiss = close;
       current = index;
-      if (table?.matches('.point-values')) {
-        table.querySelectorAll('tr > *').forEach(c => c.classList.toggle('is-month', c.cellIndex === index + 1));
-      }
       const label = document.createElement('b');
       label.textContent = month;
       const items = rows.map((t,i) => {

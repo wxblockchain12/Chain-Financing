@@ -398,9 +398,7 @@ document.addEventListener('click', function (e) {
       current = -1;
       tip.replaceChildren();
       box.classList.remove('reading');
-      table?.querySelectorAll('.is-month').forEach(c => c.classList.remove('is-month'));
     }
-    const table = box.nextElementSibling;
     function read(index) {
       if (index === current) return;
       if (index < 0 || index >= ticks.length) return close();
@@ -410,9 +408,6 @@ document.addEventListener('click', function (e) {
       if (dismiss && dismiss !== close) dismiss();
       dismiss = close;
       current = index;
-      if (table?.matches('.point-values')) {
-        table.querySelectorAll('tr > *').forEach(c => c.classList.toggle('is-month', c.cellIndex === index + 1));
-      }
       const label = document.createElement('b');
       label.textContent = month;
       const items = rows.map((t,i) => {

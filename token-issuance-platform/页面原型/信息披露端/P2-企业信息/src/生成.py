@@ -266,20 +266,6 @@ def line_chart(months, series, aria, unit, w=440, h=300):
                 radius = 6.5 if cls == 's1' and vs[i] == series[1][2][i] else 4.5
                 o.append(f'<circle cx="{gx(i):.1f}" cy="{sy(v):.1f}" r="{radius}" class="dot {cls}"><title>{months[i]} · {name} {v} {unit}</title></circle>')
     o.append(f'<line x1="{L}" x2="{w - R}" y1="{base}" y2="{base}" class="base"/></svg>')
-    # 与折线使用同一数据源，缺月留空，不补 0。表头保留完整月份供读屏。
-    o.append(f'<table class="point-values" aria-label="{aria}"><thead><tr><td></td>')
-    o.extend(f'<th scope="col" aria-label="{m}">{short(m)}</th>' for m in months)
-    o.append('</tr></thead><tbody>')
-    for name, cls, vs in series:
-        o.append(f'<tr><th scope="row"><i class="sw {cls}"></i>{name}</th>')
-        for v in vs:
-            if isinstance(v, (int, float)):
-                o.append(f'<td>{v}</td>')
-            else:
-                state = '无数据' if v == GAP else '尚未形成'
-                o.append(f'<td class="missing" aria-label="{state}">—</td>')
-        o.append('</tr>')
-    o.append('</tbody></table>')
     return ''.join(o)
 
 def mini_counts(months, items):
@@ -374,15 +360,17 @@ def ops_section(funder=True, fail=False, lock_href='#/issuer-connect', lock_btn=
                 + state_box('经营统计暂时无法取得', '本次读取未成功，可重新读取。', '<button class="pill solid" type="button">重新读取</button>') + '</section>')
     chips = f'<div class="pbar"><span>统计月份</span><span class="pselect">{OPS_RANGE}</span></div>'
     last = len(OPS_M) - 1
+    # 资金方左列含发票统计，折线图利用原数量表的位置，公众视图维持紧凑高度。
+    plot_height = 400 if funder else 300
     cust = (f'<div class="panel" data-panes><div class="chart-h"><b>月度客户数与供应商数</b>' + legend(('客户数', 's1'), ('供应商数', 's2')) + '</div>'
             '<div class="pbar in" role="group" aria-label="来源单据类型"><span>来源单据类型</span>'
             '<button class="fchip" type="button" aria-pressed="true" data-pane="main">主合同</button>'
             '<button class="fchip" type="button" aria-pressed="false" data-pane="pair">外销订单 · 外采订单</button></div>'
             # 两种选择各一张图：主合同；客户数取外销订单、供应商数取外采订单（每条线仍只对应一种来源单据类型，不相加）
             '<div data-pane-id="main"><p class="unit-l">家 · 主合同 · 按月，不跨月、不跨来源单据类型相加</p>'
-            + line_chart(OPS_M, [('客户数', 's1', CUST['客户数'][0][1]), ('供应商数', 's2', CUST['供应商数'][0][1])], '客户数与供应商数，主合同，按月', '家')
+            + line_chart(OPS_M, [('客户数', 's1', CUST['客户数'][0][1]), ('供应商数', 's2', CUST['供应商数'][0][1])], '客户数与供应商数，主合同，按月', '家', h=plot_height)
             + '</div><div data-pane-id="pair" hidden><p class="unit-l">家 · 客户数取外销订单，供应商数取外采订单 · 按月，不跨月、不跨来源单据类型相加</p>'
-            + line_chart(OPS_M, [('客户数', 's1', CUST['客户数'][1][1]), ('供应商数', 's2', CUST['供应商数'][1][1])], '客户数（外销订单）与供应商数（外采订单），按月', '家')
+            + line_chart(OPS_M, [('客户数', 's1', CUST['客户数'][1][1]), ('供应商数', 's2', CUST['供应商数'][1][1])], '客户数（外销订单）与供应商数（外采订单），按月', '家', h=plot_height)
             + '</div>'
             + '<p class="note">2026-07 来源没有该月数据。</p></div>')
     if funder:
