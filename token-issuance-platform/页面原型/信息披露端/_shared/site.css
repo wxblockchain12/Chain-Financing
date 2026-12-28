@@ -401,10 +401,10 @@ html[data-lang="en"] .ctiles.c4 .kv:nth-child(n+5)>span{min-height:2.8em}
 .kv b.src-none,.kv .src-none{font-weight:400;color:var(--wave-muted-ink);font-size:14px}
 .ops-grp h3{margin:0 0 10px;font-size:14px}
 .ops-grp h3 small{margin-left:8px;font-size:12px;font-weight:400;color:var(--wave-muted-ink)}
-.unit-blk{display:grid;gap:12px;border-top:1px solid var(--wave-line-faint);padding-top:16px}
-.ub-h{display:flex;align-items:baseline;gap:12px}
-.ub-h b{font-size:14px}
-.ub-h span{font-size:12px;color:var(--wave-muted-ink)}
+.issuer-totals{flex:1;border-top:1px solid var(--wave-line-faint);padding-top:18px;grid-auto-rows:1fr}
+.issuer-totals .kv{display:flex;flex-direction:column;justify-content:center}
+.issuer-totals .kv:nth-child(n+3){background:var(--paper-blue)}
+.issuer-totals .kv:nth-child(n+3) b{color:var(--issuer-b)}
 .chart .gapbox{fill:url(#data-gap);stroke:var(--wave-line);stroke-width:1.5;stroke-dasharray:4 4}
 .chart .pendbox{fill:var(--wave-tile)}
 .chart .gapt{font:700 11px var(--wave-sans);fill:var(--slate);paint-order:stroke;stroke:var(--paper);stroke-width:4px}

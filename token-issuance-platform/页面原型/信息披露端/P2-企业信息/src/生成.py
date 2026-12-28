@@ -424,14 +424,12 @@ def token_section(funder=True, nonissuer=False, lock_href='#/issuer-connect', lo
                '<p class="unit-l">统计归原发行企业，代币转让不改变归属</p>'
                '<div class="ctiles c2"><div class="kv"><span>成功发行笔数</span><b>5 笔<small>含已失效、已全部销毁</small></b></div>'
                '<div class="kv"><span>时点未销毁代币笔数</span><b>4 笔<small>已全部销毁 1 笔不计</small></b></div></div>'
-               '<div class="unit-blk"><div class="ub-h"><b>可比单位 A</b><span>单位价值 1.00 USD</span></div>'
-               '<div class="ctiles c2 flat"><div class="kv"><span>成功铸造数量</span><b>2,030,000.000001</b></div>'
-               '<div class="kv"><span>成功销毁数量</span><b>280,000.000000</b></div>'
-               '<div class="kv"><span>时点未销毁数量</span><b>1,750,000.000001</b></div>'
-               '<div class="kv"><span>同口径代币价值</span><b>1,750,000.000001<small>USD</small></b></div></div>'
-               '<div class="segbar" role="img" aria-label="可比单位 A：时点未销毁 1,750,000.000001，成功销毁 280,000.000000">'
-               '<i class="s1" style="flex:1750000"><title>时点未销毁 1,750,000.000001</title></i><i class="s2" style="flex:280000"><title>成功销毁 280,000.000000</title></i></div>'
-               + legend(('时点未销毁', 's1'), ('成功销毁', 's2')) + '</div></div>')
+               '<div class="ctiles c2 issuer-totals">'
+               '<div class="kv"><span>累计铸造数量</span><b>2,300,000.000001</b></div>'
+               '<div class="kv"><span>累计销毁数量</span><b>450,000.000000</b></div>'
+               '<div class="kv"><span>当前未销毁数量</span><b>1,850,000.000001</b></div>'
+               '<div class="kv"><span>当前代币价值（USD）</span><b>1,850,000.000001</b></div>'
+               '</div></div>')
     if funder:
         # 甲：6 条记录拆到各去向（原合计 1,180,000.00 USD · 2026-11-30；已解押退回那条即代币详情 A 中缺少价值的 PL-…0409）
         pledge = pledge_panel([0, (4, [('1,000,000.00', 'USD', '2026-11-30')]), (1, [('180,000.00', 'USD', '2026-11-30')]),

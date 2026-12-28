@@ -99,14 +99,10 @@
   "暂无经营统计结果": "No business statistics yet",
   "企业代币统计": "Issuer token statistics",
   "时点未销毁代币笔数": "Unburned tokens at point in time",
-  "可比单位 A": "Comparable unit A",
-  "单位价值 1.00 USD": "Unit value 1.00 USD",
-  "成功铸造数量": "Minted quantity",
-  "成功销毁数量": "Burned quantity",
-  "时点未销毁数量": "Unburned quantity at point in time",
-  "同口径代币价值": "Like-for-like token value",
-  "时点未销毁": "Unburned",
-  "成功销毁": "Burned",
+  "累计铸造数量": "Cumulative minted quantity",
+  "累计销毁数量": "Cumulative burned quantity",
+  "当前未销毁数量": "Current unburned quantity",
+  "当前代币价值（USD）": "Current token value (USD)",
   "已全部销毁 1 笔不计": "Excludes 1 fully burned",
   "本端没有该企业的成功发行记录": "No successful issuance by this company on this site",
   "质押摘要": "Pledge summary",
@@ -296,18 +292,6 @@
   [
    "^本企业与直接交易方 · 按单据日期所属自然月（(UTC[^）]*)）· 原币，不折算 · 覆盖 (\\S+) — (\\S+)$",
    "This company and its direct counterparties · By document-date calendar month (\\1) · Original currency, not converted · Coverage \\2 — \\3"
-  ],
-  [
-   "^可比单位 A：时点未销毁 ([\\d,\\.]+)，成功销毁 ([\\d,\\.]+)$",
-   "Comparable unit A: unburned \\1, burned \\2"
-  ],
-  [
-   "^时点未销毁 ([\\d,\\.]+)$",
-   "Unburned \\1"
-  ],
-  [
-   "^成功销毁 ([\\d,\\.]+)$",
-   "Burned \\1"
   ],
   [
    "^业务时点 (.+)（UTC）$",
