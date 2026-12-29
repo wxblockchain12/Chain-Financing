@@ -342,16 +342,6 @@ class Snapshot:
     def period_kind(self):
         return '整月' if self.closed else '12 月（月内）'
 
-    def meta(self, funder):
-        status = f'<span>{self.period_kind}</span>'
-        if self.stale:
-            status += ' · ' + tag('未更新')
-        if funder and self.no_overdue:
-            status = '<span>部分整月结果</span>'
-        if self.closed and self.key != 'd':
-            status += ' · <span>2027-01 尚未形成</span>'
-        return f'UTC · {self.period} · {status}'
-
 def december(projects, requests, loans, principal, paid, interest, outstanding, overdue, settled, disbursed):
     last = dict(proj=projects, dem=requests, loan=loans, prin=principal, rp=paid, ri=interest,
                 out=outstanding, od=overdue, clr=settled)
@@ -387,31 +377,24 @@ def principal_note():
 
 def heading_numbers(x, funder, lock_href, lock_btn):
     data = x.data
-    period = f'<span class="hk-period">{x.period} (UTC)</span> · <span class="hk-kind">{x.period_kind}</span>'
     status = tag('未更新') if x.stale else ''
     if x.key == 'd':
         issuance = '<span data-en="Successful issuances on this site">成功发行笔数</span><b data-en="0">0<small>笔（本端）</small></b>'
     else:
-        issuance = '<span>成功发行笔数</span><b>5<small>笔</small></b><em>自 2025-09-12 起</em>'
-    items = [f'<div class="hk">{issuance}</div>']
-    loans = f'<span>累计成功融资笔数{status}</span><b>{sum(data["loan"])}<small>笔</small></b>'
+        issuance = '<span>成功发行笔数</span><b>5<small>笔</small></b>'
+    items = [f'<div class="hk">{issuance}</div>',
+             f'<div class="hk"><span>累计成功融资笔数{status}</span><b>{sum(data["loan"])}<small>笔</small></b></div>']
     if not funder:
-        items.append(f'<div class="hk">{loans}<em>{period}</em></div>')
         items.append(f'<div class="hk-access">{lock_panel(lock_href, lock_btn)}</div>')
         return ''.join(items)
 
-    # 本金旧值与笔数截至日不同，不能共用范围或形成完整合计。
-    if x.old_principal:
-        items.append(f'<div class="hk">{loans}<em>{period}</em></div>')
-        items.append(f'<div class="hk"><span>累计成功融资本金{tag("未更新")}</span><b>{INCOMPLETE}</b>'
-                     f'<em>{x.months[0]}-01 — {OLD_PRINCIPAL_DATE} (UTC) · <span>月内</span></em></div>')
-    else:
-        items.append(f'<div class="hk-pair"><div class="hk">{loans}</div>'
-                     f'<div class="hk"><span>累计成功融资本金{status}</span>'
-                     f'<b>{money(sum(data["prin"]))}<small>USDT</small></b></div><em>{period}</em></div>')
+    # 旧值仍不参与完整合计。总览只呈现结果和状态，业务日期见原有明细。
+    principal = INCOMPLETE if x.old_principal else f'{money(sum(data["prin"]))}<small>USDT</small>'
+    principal_status = tag('未更新') if x.old_principal else status
+    items.append(f'<div class="hk"><span>累计成功融资本金{principal_status}</span><b>{principal}</b></div>')
     od = UNAVAILABLE if x.no_overdue else f'<strong>{data["od"][-1][0]} 笔</strong>'
     items.append(f'<div class="hk"><span>未偿本金{status}</span><b>{money(data["out"][-1])}<small>USDT</small></b>'
-                 f'<em>{x.through} (UTC) · <span>日末</span><br><span>逾期笔数</span> {od}</em></div>')
+                 f'<em><span>逾期笔数</span> {od}</em></div>')
     return ''.join(items)
 
 def hero(funder=True, x=DAILY, name='企业甲（演示）', av='甲', eyebrow='ISSUER · 原发行企业', fields=None,
@@ -453,7 +436,8 @@ def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='�
     if not funder:
         detail += '-public'
     link = f'<a class="link" href="#/{detail}">查看全部明细 →</a>'
-    link = f'<div class="read-actions">{financing_retry(x, funder)}{link}</div>'
+    status = tag('未更新') if x.stale else ''
+    link = f'<div class="read-actions">{status}{financing_retry(x, funder)}{link}</div>'
     period = f'<div class="pbar"><span>统计月份</span><span class="pselect">{x.months[0]} — {x.months[-1]}</span></div>'
     counts = ('<div class="panel"><div class="chart-h"><b>月度业务计数</b><span class="unit">笔</span></div>'
               + mini_counts(x.months, [('已成立项目数', f['proj']), ('已发布需求数', f['dem']), ('成功融资笔数', f['loan'])]) + '</div>')
@@ -478,8 +462,7 @@ def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='�
         left = f'<div class="panel">{tiles}{chart}</div>'
     else:
         left = '<div class="panel">' + lock_panel(lock_href, lock_btn) + '</div>'
-    meta = x.meta(funder)
-    return (f'<section class="sec">{sec_head("01 · FINANCING", "企业融资月度统计", meta, link)}{period}'
+    return (f'<section class="sec">{sec_head("01 · FINANCING", "企业融资月度统计", "", link)}{period}'
             f'<div class="g2">{left}{counts}</div></section>')
 
 OPS_BASIS = f'<span>折算 USD · 月末汇率</span> · <span>{RATE_SRC}</span>'
