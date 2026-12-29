@@ -95,7 +95,6 @@ def hero(chips=True, iss='3', tok='12', val='9,850,000.000001', val_sub='', val_
       <svg class="coin-main" viewBox="0 0 264 264" aria-hidden="true"><use href="#hero-coin"/></svg>
       <div class="ground" aria-hidden="true"></div>
       {token}{stats}
-      <div class="stats-note">数据定时同步，非实时</div>
     </div>
   </div>
 </section>
@@ -177,18 +176,19 @@ def section_in(card, start, end, value):
     return card[:a] + value + '\n  ' + card[b:]
 
 
-def dates(label, through, kind='月内', extra=''):
-    return (f'<div class="ec-period"><span>{label}</span> · <span>{kind}</span>'
-            f'<span class="ec-range">2026-06-01 – {through} UTC</span>{extra}</div>')
-
-
-def counts(card, projects, requests, periods):
+def counts(card, projects, requests, note=''):
     for label, value in [('已成立项目数', projects), ('已发布需求数', requests)]:
         number = f'<b>{value}</b>' if value is not None else '<b class="ec-missing">不完整</b>'
         card, n = re.subn(r'<b>\d+</b>(?=<span>' + label + '</span>)', number, card)
         if n != 1:
             raise ValueError(f'共用企业卡缺少唯一的{label}')
-    return section_in(card, 'ec-asof', 'ec-foot', f'<div class="ec-asof">{periods}</div>')
+    if note:
+        # 提示与计数共用一行网格，正常卡不留空行。
+        start = card.index('<div class="ec-nums">')
+        end = card.index('<div class="ec-foot">', start)
+        group = f'<div>{card[start:end]}<div class="ec-count-note">{note}</div></div>'
+        return card[:start] + group + '\n  ' + card[end:]
+    return card
 
 
 def chart(card, months, values, total, note='', old=()):
@@ -241,30 +241,29 @@ def issuer_months(*batches):
 def gap_cards():
     cards = sample_cards()
     cards[0] = chart(cards[0], DEC, (0, 0, None, 0, 1, 0), None, '<div class="ec-reason">2026-08 来源无该月数据</div>')
-    cards[0] = counts(cards[0], None, 2, dates('项目与需求', '2026-12-28', extra='<div class="ec-reason">已成立项目数缺 2026-08</div>'))
+    cards[0] = counts(cards[0], None, 2, '<div class="ec-reason">已成立项目数缺 2026-08</div>')
     return '</article>'.join(cards)
 
 
-def daily_cards(day, projects, *, failed=False, recovered=False):
-    """A17、A19 使用独立验收样本。甲的需求数不变，实际截至日仍须推进。"""
+def daily_cards(projects, *, failed=False, recovered=False):
+    """A17、A19 使用独立验收样本。甲的需求数不变，只有沿用旧值时提示取得时间。"""
     cards = sample_cards()
     a = cards[1]
-    periods = dates('项目与需求', day)
+    note = ''
+    if failed:
+        note = '<span>已发布需求数</span>' + last_read('2026-12-29 10:00')
     if failed or recovered:
-        stale = '' if recovered else last_read('2026-12-29 10:00')
-        periods = dates('已成立项目数', day) + dates('已发布需求数', day if recovered else '2026-12-28', extra=stale)
         a = chart(a, DEC, (1, 2, 0, 1, 2, None), None,
                   '<div class="ec-reason"><span>2026-11</span> · <span>暂时无法取得</span></div>')
     else:
         a = chart(a, DEC, (1, 2, 0, 1, 2, 3), 9)
-    cards[1] = counts(a, projects, 23, periods)
+    cards[1] = counts(a, projects, 23, note)
     return issuer_section('</article>'.join(cards))
 
 
 def january_cards(december, total, *, new_month=False, correction=False):
     """1 月 1 日只确认上月；1 月 2 日新月首日计入项目和需求，不进入六个月柱图。"""
     cards = sample_cards()
-    period = dates('项目与需求', '2027-01-01') if new_month else dates('项目与需求', '2026-12-31', '整月')
     note = ''
     if december is None:
         note = ('<div class="ec-reason"><span>2026-12 待确认整月</span>'
@@ -273,10 +272,10 @@ def january_cards(december, total, *, new_month=False, correction=False):
         note = ('<div class="ec-reason"><span>2026-12</span> · <span>已更正</span> '
                 '<span>2027-01-02 11:00（UTC）</span></div>')
     # 丙、甲、乙均切换至同一 UTC 窗口；仅甲的 12 月融资按场景变化。
-    cards[0] = counts(chart(cards[0], JAN, (0, 0, 0, 1, 0, 0), 1), 1, 2, period)
+    cards[0] = chart(cards[0], JAN, (0, 0, 0, 1, 0, 0), 1)
     a = chart(cards[1], JAN, (2, 0, 1, 2, 3, december), total, note)
-    cards[1] = counts(a, 14 if new_month else 13, 24 if new_month else 23, period)
-    cards[2] = counts(chart(cards[2], JAN, (1, 1, 0, 0, 1, 0), 3), 2, 2, period)
+    cards[1] = counts(a, 14 if new_month else 13, 24 if new_month else 23)
+    cards[2] = chart(cards[2], JAN, (1, 1, 0, 0, 1, 0), 3)
     return issuer_section('</article>'.join(cards))
 
 
@@ -300,10 +299,10 @@ out.append(screen('home-revert', '已连接 · 暂时无法确认可查看的内
 
 # 以下各屏是可独立选择的静态结果，不执行统计或时钟逻辑。
 for sid, title, cards in [
-    ('home-dec28', '月内累计 · 截至 12 月 28 日', daily_cards('2026-12-28', 12)),
-    ('home-dec29', '月内累计 · 截至 12 月 29 日', daily_cards('2026-12-29', 13)),
-    ('home-cutoffs', '不同截至日 · 需求未更新、11 月读取失败', daily_cards('2026-12-29', 13, failed=True)),
-    ('home-request-restored', '部分恢复 · 仅需求更新至 29 日', daily_cards('2026-12-29', 13, recovered=True)),
+    ('home-dec28', '月内累计 · 截至 12 月 28 日', daily_cards(12)),
+    ('home-dec29', '月内累计 · 截至 12 月 29 日', daily_cards(13)),
+    ('home-cutoffs', '不同截至日 · 需求未更新、11 月读取失败', daily_cards(13, failed=True)),
+    ('home-request-restored', '部分恢复 · 仅需求更新至 29 日', daily_cards(13, recovered=True)),
     ('home-dec-pending', '跨月 · 12 月融资待确认整月', january_cards(None, None)),
     ('home-dec-full', '跨月 · 12 月整月已补齐', january_cards(3, 11)),
     ('home-jan01', '新月 · 已收到 1 月 1 日累计', january_cards(3, 11, new_month=True)),

@@ -118,13 +118,13 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
 .issuer-art{position:absolute;inset:0 0 0 auto;width:60%;height:100%;z-index:-1;pointer-events:none;mask-image:linear-gradient(to right,transparent 8%,#000 50%)}
 .issuers.whole{
   & .ecard{
-    display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto;
+    display:grid;grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;
     grid-row:auto;gap:0; padding:0;position:relative;isolation:isolate;
     background:var(--wave-card);color:var(--card-text);box-shadow:var(--card-shadow);
     border-radius:18px;border:1px solid var(--card-edge);
   }
   @supports(grid-template-rows:subgrid){
-    & .ecard{grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+    & .ecard{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
   }
   & .ecard::before,& .ecard::after{display:none}
   & .ec-top,& .ec-nums,& .ec-fin{grid-column:1/-1}
@@ -152,17 +152,12 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
   & .ec-fin-c i.gap{height:34px;border:1px dashed var(--card-sub);background:repeating-linear-gradient(135deg,transparent 0 3px,var(--card-edge) 3px 5px)}
   & .ec-fin-c i.gap+span{font-weight:700;color:var(--wave-c-warn)}
   & .ec-fin-h .ec-gap{display:flex;align-items:center;min-height:36px;font-size:14px;font-weight:700;color:var(--wave-c-warn);line-height:1.45}
-  & .ec-nums{border:none;margin:0 var(--card-x);padding:18px 0 19px;border-block:1px solid var(--card-rule);border-radius:0}
+  & .ec-nums{align-self:start;border:none;margin:0 var(--card-x);padding:18px 0 19px;border-block:1px solid var(--card-rule);border-radius:0}
   & .ec-nums div{gap:7px;align-content:start;text-align:center;text-wrap:balance;padding:0 6px;border-color:var(--card-rule)}
   & .ec-nums b{font:700 23px/1 var(--wave-sans);color:var(--card-text);font-variant-numeric:tabular-nums}
   & .ec-nums span{color:var(--card-sub);font-size:13px;letter-spacing:0;line-height:1.35}
-  & .ec-asof{margin:0;align-self:stretch;text-align:left;padding:12px var(--card-x);border-bottom:1px solid var(--card-rule);text-wrap:pretty;font-size:12px;line-height:1.45;letter-spacing:0;color:var(--card-sub);word-break:keep-all;overflow-wrap:anywhere}
-  & .ec-period{display:flex;gap:3px 5px;align-items:baseline;flex-wrap:wrap}
-  & .ec-period+.ec-period{margin-top:8px}
-  & .ec-range{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto;color:var(--card-text)}
   & .ec-nums b.ec-missing{font-size:14px;line-height:23px;color:var(--wave-c-warn)}
   & .ec-reason{grid-column:1/-1;font-size:13px;color:var(--wave-c-warn);line-height:1.45;font-variant-numeric:tabular-nums;text-wrap:pretty}
-  & .ec-period .ec-reason,& .ec-period .last-read{flex-basis:100%}
   & .ec-foot{pointer-events:none;display:flex;align-items:center;justify-content:flex-end;border:0;padding:8px var(--card-x) 8px 0}
   & .ec-foot a{pointer-events:auto;font-weight:700;font-size:13px;letter-spacing:.01em;display:inline-flex;gap:7px;align-items:center;color:var(--card-blue);white-space:nowrap;min-height:36px}
   & .single-coin{display:block;width:20px;height:20px}
@@ -174,7 +169,6 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
 html[data-lang="en"] .issuers.whole .ec-fin{grid-template-columns:minmax(0,1fr) 53%;gap:8px}
 html[data-lang="en"] .issuers.whole .ec-fin .ec-l{max-width:18ch}
 html[data-lang="en"] .issuers.whole .ec-id{max-width:60%}
-html[data-lang="en"] .issuers.whole .ec-range{flex-basis:100%}
 @media(prefers-reduced-motion:reduce){
   .issuers.whole .ecard:hover,.tokens.whole .tcard:hover{transform:none}
 }

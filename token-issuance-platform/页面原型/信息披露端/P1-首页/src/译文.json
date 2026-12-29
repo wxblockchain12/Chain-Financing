@@ -1,7 +1,6 @@
 {
  "exact": {
   "统计截至日": "Data through",
-  "数据定时同步，非实时": "Data syncs periodically, not in real time.",
   "上次成功取得": "Last retrieved",
   "先看哪些企业发行了代币，再查阅每枚代币的发行、链上身份、有效性与销毁情况，并追溯发行文件、底层资产与融资项目。": "See which companies issued tokens, then check each token's issuance, on-chain identity, validity and burns, and trace its issuance documents, underlying assets and financing projects.",
   "查看发行企业": "View issuers",

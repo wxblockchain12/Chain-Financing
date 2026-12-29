@@ -12,7 +12,6 @@ html[data-lang="en"] .hero h1{font-size:clamp(50px,4vw,58px);line-height:1.07}
 /* 全站离线件共用页脚。首页独立文件只保留演示数据说明。 */
 main:has(.screen.on[data-nav="home"]) + footer .sync-foot{display:none}
 main:has(.screen.on[data-nav="home"]) + footer .f-bottom{justify-content:flex-end}
-.stats-note{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:13px;color:var(--slate)}
 /* 取得时间与旧值同处一个指标或月份组，不依赖悬停。 */
 .last-read{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-top:6px;
   color:var(--slate);font:400 12px/1.4 var(--wave-sans);font-variant-numeric:tabular-nums}
@@ -30,7 +29,8 @@ main:has(.screen.on[data-nav="home"]) + footer .f-bottom{justify-content:flex-en
 .month-notes>div+div{border-top:1px solid var(--card-rule);padding-top:8px}
 .month-notes .last-read{margin:4px 0 0}
 /* 企业卡的取得时间按实际可用宽度换行，与对应批次或分项保持在一起。 */
-.issuers.whole :is(.ec-fin,.ec-asof):has(.last-read){container-type:inline-size}
+.ec-count-note{margin:12px var(--card-x) 0;font-size:12px;line-height:1.5;color:var(--card-text)}
+.issuers.whole :is(.ec-fin,.ec-count-note):has(.last-read){container-type:inline-size}
 .issuers.whole .last-read time{margin-inline-start:auto}
 @container (width < 344px){
   .issuers.whole .last-read{display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
