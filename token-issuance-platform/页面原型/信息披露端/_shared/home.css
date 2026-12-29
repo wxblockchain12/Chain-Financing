@@ -21,16 +21,13 @@ main:has(.screen.on[data-nav="home"]) + footer .f-bottom{justify-content:flex-en
 .last-read .retrieved{color:var(--slate)}
 .hnet-v .last-read{display:grid;grid-template-columns:auto 1fr;width:max-content}
 .hnet-v .last-read time{grid-column:1/-1}
-.month-notes time{flex-basis:100%}
-.issuers.whole:has(.month-notes) .ec-fin{align-content:start}
 .hnet-v .chip.c1:has(.last-read){top:82%}
 .home-tokens .t-metrics .last-read{margin-top:8px}
 .home-tokens .t-metrics .last-read time{white-space:normal;text-wrap:balance;word-break:keep-all}
 .home-tokens .t-metrics .last-read .flag{color:var(--wave-c-warn)}
 .issuers.whole .ec-fin .old-month span{font-weight:700;color:var(--wave-c-warn);background:var(--wave-c-warn-bg);border-radius:4px;padding:0 4px}
-.month-notes{grid-column:1/-1;display:grid;gap:8px}
+.month-notes{grid-column:1/-1;display:grid;gap:8px;font-size:12px;line-height:1.5;color:var(--card-text);font-variant-numeric:tabular-nums}
 .month-notes .last-read{margin:0}
-.month-notes strong{color:var(--card-text)}
 .hero-actions .pill{height:48px;padding-inline:24px;letter-spacing:.02em}
 .hero-actions .solid::after{content:"";width:16px;height:14px;margin-left:6px;background:currentColor;clip-path:polygon(0 44%,80% 44%,49% 10%,57% 0,100% 50%,57% 100%,49% 90%,80% 56%,0 56%)}
 .hero-actions .pill:not(.solid){border-color:var(--wave-line);background:var(--wave-card)}

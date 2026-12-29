@@ -118,13 +118,13 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
 .issuer-art{position:absolute;inset:0 0 0 auto;width:60%;height:100%;z-index:-1;pointer-events:none;mask-image:linear-gradient(to right,transparent 8%,#000 50%)}
 .issuers.whole{
   & .ecard{
-    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr auto;
+    display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto;
     grid-row:auto;gap:0; padding:0;position:relative;isolation:isolate;
     background:var(--wave-card);color:var(--card-text);box-shadow:var(--card-shadow);
     border-radius:18px;border:1px solid var(--card-edge);
   }
   @supports(grid-template-rows:subgrid){
-    & .ecard{grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+    & .ecard{grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
   }
   & .ecard::before,& .ecard::after{display:none}
   & .ec-top,& .ec-nums,& .ec-fin{grid-column:1/-1}
@@ -133,11 +133,14 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
   & .ec-id span.ec-name{font-weight:700;color:var(--card-text);font-size:clamp(19px,1.53vw,22px);letter-spacing:-.01em;text-wrap:balance;line-height:1.32}
   & .ec-id span:last-child{color:var(--card-sub);display:flex;align-items:center;gap:5px;font-size:13px;font-weight:400}
   & .region-pin{display:block;flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-  & .ec-fin{margin:0 var(--card-x);padding:22px 0 18px;background:none;border-radius:0;gap:14px;align-items:center;display:grid;grid-template-columns:minmax(0,1fr) 58%}
-  & .ec-fin-h{gap:7px}
+  & .ec-fin{margin:0 var(--card-x);padding:22px 0 18px;background:none;border-radius:0;gap:14px;align-content:start;align-items:center;display:grid;grid-template-columns:minmax(0,1fr) 58%}
+  & .ec-fin-h{gap:7px;align-self:start}
   & .ec-fin .ec-l{font-size:13px;font-weight:400;letter-spacing:.01em;line-height:1.45;color:var(--card-sub);text-wrap:balance}
   & .ec-fin .ec-v{font:700 36px/1 var(--wave-sans);color:var(--card-blue)}
   & .ec-fin .ec-v small{font:400 13px/1 var(--wave-sans);color:var(--card-sub);margin-left:6px}
+  & .ec-plot{display:grid;gap:7px;min-width:0;align-self:start}
+  & .ec-plot .ec-fin-c{min-height:77px}
+  & .ec-months{font-size:12px;text-align:center;color:var(--card-sub);font-variant-numeric:tabular-nums}
   & .ec-fin-c{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:0;position:relative}
   & .ec-fin-c::before{content:"";position:absolute;bottom:21px;left:0;right:0;height:1px;background:var(--card-rule)}
   & .ec-fin-c div{position:relative;display:grid;justify-items:center;gap:5px;align-content:end}
@@ -152,7 +155,13 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
   & .ec-nums div{gap:7px;align-content:start;text-align:center;text-wrap:balance;padding:0 6px;border-color:var(--card-rule)}
   & .ec-nums b{font:700 23px/1 var(--wave-sans);color:var(--card-text);font-variant-numeric:tabular-nums}
   & .ec-nums span{color:var(--card-sub);font-size:13px;letter-spacing:0;line-height:1.35}
-  & .ec-asof{margin:0;align-self:center;text-align:left;padding:14px 8px 14px var(--card-x);text-wrap:pretty;font-size:12px;line-height:1.45;letter-spacing:0;color:var(--card-sub);word-break:keep-all;overflow-wrap:anywhere}
+  & .ec-asof{margin:0;align-self:stretch;text-align:left;padding:12px var(--card-x);border-bottom:1px solid var(--card-rule);text-wrap:pretty;font-size:12px;line-height:1.45;letter-spacing:0;color:var(--card-sub);word-break:keep-all;overflow-wrap:anywhere}
+  & .ec-period{display:flex;gap:3px 5px;align-items:baseline;flex-wrap:wrap}
+  & .ec-period+.ec-period{margin-top:8px}
+  & .ec-range{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto;color:var(--card-text)}
+  & .ec-nums b.ec-missing{font-size:14px;line-height:23px;color:var(--wave-c-warn)}
+  & .ec-reason{grid-column:1/-1;font-size:13px;color:var(--wave-c-warn);line-height:1.45}
+  & .ec-period .ec-reason,& .ec-period .last-read{flex-basis:100%}
   & .ec-foot{pointer-events:none;display:flex;align-items:center;justify-content:flex-end;border:0;padding:8px var(--card-x) 8px 0}
   & .ec-foot a{pointer-events:auto;font-weight:700;font-size:13px;letter-spacing:.01em;display:inline-flex;gap:7px;align-items:center;color:var(--card-blue);white-space:nowrap;min-height:36px}
   & .single-coin{display:block;width:20px;height:20px}
@@ -164,7 +173,7 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
 html[data-lang="en"] .issuers.whole .ec-fin{grid-template-columns:minmax(0,1fr) 53%;gap:8px}
 html[data-lang="en"] .issuers.whole .ec-fin .ec-l{font-size:12.5px}
 html[data-lang="en"] .issuers.whole .ec-id{max-width:60%}
-html[data-lang="en"] .issuers.whole .ec-asof{text-wrap:balance}
+html[data-lang="en"] .issuers.whole .ec-range{flex-basis:100%}
 @media(prefers-reduced-motion:reduce){
   .issuers.whole .ecard:hover,.tokens.whole .tcard:hover{transform:none}
 }

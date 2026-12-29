@@ -1,5 +1,6 @@
 {
  "exact": {
+  "统计截至日": "Data through",
   "数据定时同步，非实时": "Data syncs periodically, not in real time.",
   "上次成功取得": "Last retrieved",
   "先看哪些企业发行了代币，再查阅每枚代币的发行、链上身份、有效性与销毁情况，并追溯发行文件、底层资产与融资项目。": "See which companies issued tokens, then check each token's issuance, on-chain identity, validity and burns, and trace its issuance documents, underlying assets and financing projects.",
@@ -34,7 +35,10 @@
   "代币暂时无法取得": "Tokens temporarily unavailable",
   "成功铸造数量": "Minted quantity",
   "平台统计": "Platform statistics",
-  "网络 · 示例 EVM 网络": "Network · 示例 EVM 网络"
+  "网络 · 示例 EVM 网络": "Network · 示例 EVM 网络",
+  "2026-12 待确认整月": "2026-12 · Awaiting full-month confirmation",
+  "已成立项目数缺 2026-08": "Projects established · 2026-08 missing",
+  "2026-07 至 2026-12（UTC）每月成功融资笔数": "Successful financings per month, 2026-07 to 2026-12 (UTC)"
  },
  "patterns": []
 }

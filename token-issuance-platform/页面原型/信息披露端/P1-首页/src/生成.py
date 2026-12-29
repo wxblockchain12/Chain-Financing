@@ -1,7 +1,7 @@
 """首页（WS-758）页面生成器：写出 P1-首页/src/画面.html 与 parts/ 下的主视觉、代币区片段，由 _shared/build.py 拼装为 P1-首页/首页.html。
 
 源文字为中文；英文界面由 _shared/build.py 按 _shared/译文.json 与本目录 译文.json 生成（默认英文，地址前缀 zh/ 为中文）。
-依据 首页 v2.11（DISC-09）、公共规则 v2.12（DISC-05、DISC-08）。页面数据均为演示数据。
+依据 首页 v2.12（DISC-09）、公共规则 v2.13（DISC-05、DISC-08）。页面数据均为演示数据。
 首页内容对公众与资金方相同：没有融资统计、页面内连接钱包按钮、权限说明与排序说明（PRD 首页 1.2 设计约束）。
 
 画面（data-screen）：
@@ -10,6 +10,7 @@
 发行企业卡与企业列表共用同一片段，缺月示例单独取自 parts/issuer-cards-gap.html。
 """
 import pathlib
+import re
 
 SRC = pathlib.Path(__file__).resolve().parent
 PARTS = SRC / 'parts'
@@ -41,13 +42,12 @@ LOCK, ALERT, FILE = ic('i-lock'), ic('i-alert'), ic('i-file')
 PART = '<span class="flag part">不完整</span>'
 
 
-def last_read(at, scope=''):
+def last_read(at):
     """仅用于沿用的演示旧值。时区随时间显示，月份在图下逐项指明。"""
     if not at:
         return ''
-    label = f'<strong>{scope}</strong>' if scope else ''
     iso = at.replace(' ', 'T') + '+08:00'
-    return (f'<div class="last-read">{label}<span class="flag stale">未更新</span>'
+    return (f'<div class="last-read"><span class="flag stale">未更新</span>'
             f'<span class="retrieved">上次成功取得</span>'
             f'<time datetime="{iso}">{at}{TZ8}</time></div>')
 
@@ -167,25 +167,120 @@ def issuer_section(cards):
     return ISSUER_HEAD + f'<div class="issuers whole">{cards}</div>\n</div></section>\n'
 
 
+# 默认卡由首页和企业列表共用。示例仅替换相关区块，沿用企业、注册地、发行笔数和跳转。
+CARDS = (SRC.parents[1] / '_shared/parts/issuer-cards.html').read_text(encoding='utf-8')
+
+
+def section_in(card, start, end, value):
+    a = card.index(f'<div class="{start}"')
+    b = card.index(f'<div class="{end}"', a)
+    return card[:a] + value + '\n  ' + card[b:]
+
+
+def dates(label, through, kind='月内', extra=''):
+    return (f'<div class="ec-period"><span>{label}</span> · <span>{kind}</span>'
+            f'<span class="ec-range">2026-06-01 – {through} UTC</span>{extra}</div>')
+
+
+def counts(card, projects, requests, periods):
+    for label, value in [('已成立项目数', projects), ('已发布需求数', requests)]:
+        number = f'<b>{value}</b>' if value is not None else '<b class="ec-missing">不完整</b>'
+        card, n = re.subn(r'<b>\d+</b>(?=<span>' + label + '</span>)', number, card)
+        if n != 1:
+            raise ValueError(f'共用企业卡缺少唯一的{label}')
+    return section_in(card, 'ec-asof', 'ec-foot', f'<div class="ec-asof">{periods}</div>')
+
+
+def chart(card, months, values, total, note='', old=()):
+    # 各画面预置业务结果，按同一比例绘制示例柱图。空缺和确认零笔使用不同标识。
+    if len(months) != 6 or len(values) != 6:
+        raise ValueError('成功融资示例必须保留六个月份位置')
+    bars = []
+    for month, val in zip(months, values):
+        if val is None:
+            bars.append(f'<div><i class="gap"></i><span>{month[-2:]}</span></div>')
+            continue
+        mark = ' class="old-month"' if month in old else ''
+        bar = f'<i class="on" style="height:{val * 12}px"></i>' if val else '<i style="height:4px"></i>'
+        bars.append(f'<div{mark} title="{month} 成功融资 {val} 笔"><em>{val}</em>{bar}<span>{month[-2:]}</span></div>')
+    result = ('<span class="ec-gap">不完整</span>' if total is None
+              else f'<b class="ec-v">{total}<small>笔</small></b>')
+    plot = (f'<div class="ec-fin" aria-label="{months[0]} 至 {months[-1]}（UTC）每月成功融资笔数">'
+            f'<div class="ec-fin-h"><span class="ec-l">近 6 月成功融资</span>{result}</div>'
+            f'<div class="ec-plot"><div class="ec-fin-c">{"".join(bars)}</div>'
+            f'<span class="ec-months">{months[0]} – {months[-1]} UTC</span></div>{note}</div>')
+    return section_in(card, 'ec-fin', 'ec-nums', plot)
+
+
+DEC = ('2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11')
+JAN = (*DEC[1:], '2026-12')
+
+
+def sample_cards():
+    cards = CARDS.split('</article>')
+    if len(cards) != 4:
+        raise ValueError('请核对首页三家演示企业及其跨月样本')
+    for card, name in zip(cards, '丙甲乙'):
+        if f'企业{name}（演示）' not in card:
+            raise ValueError('共用卡片顺序已变，请同步首页样本')
+    return cards
+
+
 def issuer_months(*batches):
-    """只给首页企业丙的融资图加月份说明，不改企业列表共用卡。"""
-    cards = (SRC.parents[1] / '_shared/parts/issuer-cards.html').read_text(encoding='utf-8')
-    first, rest = cards.split('</article>', 1)
-    if '企业丙（演示）' not in first:
-        raise ValueError('首页融资旧值示例需要企业丙卡片')
-    notes = []
-    for months, at in batches:
-        for month in months:
-            anchor = f'<div title="{month} 成功融资'
-            if first.count(anchor) != 1:
-                raise ValueError(f'企业丙融资图缺少唯一的 {month}')
-            first = first.replace(anchor, anchor.replace('<div ', '<div class="old-month" '))
-        notes.append(last_read(at, ' / '.join(months)))
-    end = first.rindex('</div>', 0, first.index('<div class="ec-nums">'))
-    group = '<div class="month-notes">' + ''.join(notes) + '</div>'
-    return issuer_section(first[:end] + group + first[end:] + '</article>' + rest)
+    """A20：只标出旧值对应的月份，不能与新值相加。"""
+    cards = sample_cards()
+    old = [m for months, _ in batches for m in months]
+    through = {'2026-10': '2026-10-31', '2026-11': '2026-11-30'}
+    notes = ''.join('<div><span>整月</span> · <span>统计截至日</span> '
+                    + ' / '.join(through[m] for m in months) + ' UTC' + last_read(at) + '</div>'
+                    for months, at in batches)
+    cards[0] = chart(cards[0], DEC, (0, 0, 0, 0, 1, 0), None, f'<div class="month-notes">{notes}</div>', old)
+    return issuer_section('</article>'.join(cards))
 
 
+def gap_cards():
+    cards = sample_cards()
+    cards[0] = chart(cards[0], DEC, (0, 0, None, 0, 1, 0), None, '<div class="ec-reason">2026-08 来源无该月数据</div>')
+    cards[0] = counts(cards[0], None, 2, dates('项目与需求', '2026-12-28', extra='<div class="ec-reason">已成立项目数缺 2026-08</div>'))
+    return '</article>'.join(cards)
+
+
+def daily_cards(day, projects, *, failed=False, recovered=False):
+    """A17、A19 使用独立验收样本。甲的需求数不变，实际截至日仍须推进。"""
+    cards = sample_cards()
+    a = cards[1]
+    periods = dates('项目与需求', day)
+    if failed or recovered:
+        stale = '' if recovered else last_read('2026-12-29 10:00')
+        periods = dates('已成立项目数', day) + dates('已发布需求数', day if recovered else '2026-12-28', extra=stale)
+        a = chart(a, DEC, (1, 2, 0, 1, 2, None), None,
+                  '<div class="ec-reason"><span>2026-11</span> · <span>暂时无法取得</span></div>')
+    else:
+        a = chart(a, DEC, (1, 2, 0, 1, 2, 3), 9)
+    cards[1] = counts(a, projects, 23, periods)
+    return issuer_section('</article>'.join(cards))
+
+
+def january_cards(december, total, *, new_month=False, correction=False):
+    """1 月 1 日只确认上月；1 月 2 日新月首日计入项目和需求，不进入六个月柱图。"""
+    cards = sample_cards()
+    period = dates('项目与需求', '2027-01-01') if new_month else dates('项目与需求', '2026-12-31', '整月')
+    note = ''
+    if december is None:
+        note = ('<div class="ec-reason"><span>2026-12 待确认整月</span>'
+                '<div><span>月内</span> · <span>统计截至日</span> 2026-12-30 UTC</div></div>')
+    elif correction:
+        note = ('<div class="ec-reason"><span>2026-12</span> · <span>已更正</span> '
+                '<span>2027-01-02 11:00（UTC）</span></div>')
+    # 丙、甲、乙均切换至同一 UTC 窗口；仅甲的 12 月融资按场景变化。
+    cards[0] = counts(chart(cards[0], JAN, (0, 0, 0, 1, 0, 0), 1), 1, 2, period)
+    a = chart(cards[1], JAN, (2, 0, 1, 2, 3, december), total, note)
+    cards[1] = counts(a, 14 if new_month else 13, 24 if new_month else 23, period)
+    cards[2] = counts(chart(cards[2], JAN, (1, 1, 0, 0, 1, 0), 3), 2, 2, period)
+    return issuer_section('</article>'.join(cards))
+
+
+(PARTS / 'issuer-cards-gap.html').write_text(gap_cards(), encoding='utf-8')
 (PARTS / 'home-hero.html').write_text(hero(), encoding='utf-8')
 (PARTS / 'home-tokens.html').write_text(tokens_sec(), encoding='utf-8')
 (PARTS / 'home-tokens-stale.html').write_text(tokens_sec(stale=True), encoding='utf-8')
@@ -202,6 +297,19 @@ out.append(screen('home', '未登录 · 默认或主动退出后', BODY))
 out.append(screen('home-funder', '已连接 · 资金方（首页内容与公众相同）', BODY, W + ' data-wallet-panel="wallet"'))
 out.append(screen('home-limited', '已连接 · 未获得阅读范围（首页内容不变）', BODY, W + ' data-wallet-panel="wallet-nomatch"'))
 out.append(screen('home-revert', '已连接 · 暂时无法确认可查看的内容（首页内容不变）', BODY, W + ' data-wallet-panel="wallet-stale"'))
+
+# 以下各屏是可独立选择的静态结果，不执行统计或时钟逻辑。
+for sid, title, cards in [
+    ('home-dec28', '月内累计 · 截至 12 月 28 日', daily_cards('2026-12-28', 12)),
+    ('home-dec29', '月内累计 · 截至 12 月 29 日', daily_cards('2026-12-29', 13)),
+    ('home-cutoffs', '不同截至日 · 需求未更新、11 月读取失败', daily_cards('2026-12-29', 13, failed=True)),
+    ('home-request-restored', '部分恢复 · 仅需求更新至 29 日', daily_cards('2026-12-29', 13, recovered=True)),
+    ('home-dec-pending', '跨月 · 12 月融资待确认整月', january_cards(None, None)),
+    ('home-dec-full', '跨月 · 12 月整月已补齐', january_cards(3, 11)),
+    ('home-jan01', '新月 · 已收到 1 月 1 日累计', january_cards(3, 11, new_month=True)),
+    ('home-dec-corrected', '历史更正 · 12 月融资改为 2 笔', january_cards(2, 10, new_month=True, correction=True)),
+]:
+    out.append(screen(sid, '验收样本 · ' + title, HERO + cards + TOKENS_INC + TRACE))
 
 # 空：没有发行企业和代币；主视觉不放代币卡片
 empty_i = state_sec('01 · ISSUERS', '发行企业', f'<div class="state-box empty">{FILE}<div><b>当前没有可展示的发行企业</b></div></div>')
