@@ -1,7 +1,7 @@
 """首页（WS-758）页面生成器：写出 P1-首页/src/画面.html 与 parts/ 下的主视觉、代币区片段，由 _shared/build.py 拼装为 P1-首页/首页.html。
 
 源文字为中文；英文界面由 _shared/build.py 按 _shared/译文.json 与本目录 译文.json 生成（默认英文，地址前缀 zh/ 为中文）。
-依据 首页 v2.12（DISC-09）、公共规则 v2.13（DISC-05、DISC-08）。页面数据均为演示数据。
+依据 首页 v2.13（DISC-09）、公共规则 v2.14（DISC-05、DISC-08）。页面数据均为演示数据。
 首页内容对公众与资金方相同：没有融资统计、页面内连接钱包按钮、权限说明与排序说明（PRD 首页 1.2 设计约束）。
 
 画面（data-screen）：
@@ -63,11 +63,13 @@ def hnode(cls, label, val, unit, sub='', flag='', amt=False, at=''):
 
 
 def hero(chips=True, iss='3', tok='12', val='9,850,000.000001', val_sub='', val_flag='',
-         value_at='', minted=MINTED_F, minted_at=''):
+         value_at='', minted=MINTED_F, minted_at='', retry=''):
     t = TOKENS[0]
     stats = (hnode('n1', '发行企业数', iss, '家')
-             + hnode('n2', '代币数', tok, '笔', '含已失效、已全部销毁')
+             + hnode('n2', '代币数', tok, '笔')
              + hnode('n3', '累计发行价值', val, 'USD', val_sub, val_flag, amt=True, at=value_at))
+    if retry:
+        stats += f'<a class="link stat-retry" data-retry href="#/{retry}">重新读取</a>'
     token = to_chip = links = ''
     if chips:
         token = f'<span class="hnet" role="img" aria-label="网络 · {t[2]}" title="{t[2]}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg></span>'
@@ -81,7 +83,7 @@ def hero(chips=True, iss='3', tok='12', val='9,850,000.000001', val_sub='', val_
     <div>
       <span class="eyebrow"><i></i>INFORMATION DISCLOSURE</span>
       <h1 data-en="Every &lt;em&gt;token&lt;/em&gt;,&lt;br&gt;traceable to &lt;em&gt;real assets&lt;/em&gt;">每一枚<em>代币</em>，<br>都能追溯到<em>真实资产</em></h1>
-      <p class="lead">先看哪些企业发行了代币，再查阅每枚代币的发行、链上身份、有效性与销毁情况，并追溯发行文件、底层资产与融资项目。</p>
+      <p class="lead">查阅代币发行与销毁记录，追溯发行文件、底层资产及融资项目。</p>
       <div class="hero-actions">
         <a class="pill solid lg" href="#/issuers">查看发行企业</a>
         <a class="pill lg" href="#/tokens">浏览代币</a>
@@ -104,6 +106,7 @@ def hero(chips=True, iss='3', tok='12', val='9,850,000.000001', val_sub='', val_
 # ---------------- 代币区：最多 6 枚，代币列表字段 + 代币符号与标准、资产槽位与链上代币 ID、成功铸造时间 ----------------
 def tcard(t, value_at=''):
     s, iss, net, qty, val, burn, std, slot, tid, minted = t
+    issuer = {'企业甲（演示）': 'issuer', '企业乙（演示）': 'issuer-b', '企业丙（演示）': 'issuer-c'}[iss]
     slot_row = (f'<div><span>资产槽位 · 链上代币 ID</span><b>{slot} · {tid}</b></div>' if slot
                 else f'<div><span>链上代币 ID</span><b>{tid}</b></div>')
     burn_cls = 'info' if burn == '部分销毁' else 'neutral'
@@ -112,7 +115,7 @@ def tcard(t, value_at=''):
   <a class="tc-cover" href="#/token" aria-label="查看 示例应收代币 {s} 详情"></a>
   <div class="t-top">
     <span class="t-ico" aria-hidden="true"><svg class="t-icon" viewBox="0 0 200 200"><use href="#coin"/></svg></span>
-    <div class="t-id"><span class="t-name">示例应收代币 {s}</span><a class="t-iss" href="#/issuer">{iss}</a></div>
+    <div class="t-id"><span class="t-name">示例应收代币 {s}</span><a class="t-iss" href="#/{issuer}">{iss}</a></div>
     <span class="t-net"><svg class="net-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#net"/></svg>{net}</span>
   </div>
   <div class="t-metrics">
@@ -191,12 +194,19 @@ def counts(card, projects, requests, note=''):
     return card
 
 
-def chart(card, months, values, total, note='', old=()):
+def chart(card, months, values, total, note='', old=(), unread=()):
     # 各画面预置业务结果，按同一比例绘制示例柱图。空缺和确认零笔使用不同标识。
     if len(months) != 6 or len(values) != 6:
         raise ValueError('成功融资示例必须保留六个月份位置')
+    if total is not None and (None in values or old or total != sum(values)):
+        raise ValueError('只可合计六个均已确认且已更新的月份')
     bars = []
     for month, val in zip(months, values):
+        if month in unread:
+            if val is not None:
+                raise ValueError('未读到的月份不能带数值')
+            bars.append(f'<div class="ec-unread"><em>—</em><span>{month[-2:]}</span></div>')
+            continue
         if val is None:
             bars.append(f'<div><i class="gap"></i><span>{month[-2:]}</span></div>')
             continue
@@ -253,8 +263,10 @@ def daily_cards(projects, *, failed=False, recovered=False):
     if failed:
         note = '<span>已发布需求数</span>' + last_read('2026-12-29 10:00')
     if failed or recovered:
-        a = chart(a, DEC, (1, 2, 0, 1, 2, None), None,
-                  '<div class="ec-reason"><span>2026-11</span> · <span>暂时无法取得</span></div>')
+        a = chart(a, DEC, (1, 2, 0, 1, 2, None), None, unread=('2026-11',))
+        target = 'home-request-restored' if failed else 'home-dec29'
+        footer = '<div class="ec-foot">'
+        a = a.replace(footer, footer + f'<a class="ec-retry" data-retry href="#/{target}">重新读取</a>')
     else:
         a = chart(a, DEC, (1, 2, 0, 1, 2, 3), 9)
     cards[1] = counts(a, projects, 23, note)
@@ -312,13 +324,13 @@ for sid, title, cards in [
 
 # 空：没有发行企业和代币；主视觉不放代币卡片
 empty_i = state_sec('01 · ISSUERS', '发行企业', f'<div class="state-box empty">{FILE}<div><b>当前没有可展示的发行企业</b></div></div>')
-empty_t = state_sec('02 · TOKENS', '代币', f'<div class="state-box empty">{FILE}<div><b>当前没有可展示的代币</b><p>可在代币列表中查看全部代币。</p></div>'
-                    '<div class="acts"><a class="pill" href="#/tokens">进入代币列表</a></div></div>', '<a class="link" href="#/tokens">查看全部代币 →</a>')
+empty_t = state_sec('02 · TOKENS', '代币', f'<div class="state-box empty">{FILE}<b>当前没有可展示的代币</b></div>',
+                    '<a class="link" href="#/tokens">查看全部代币 →</a>')
 out.append(screen('home-empty', '空 · 尚无发行企业与代币', hero(chips=False, iss='0', tok='0', val='0') + empty_i + empty_t + TRACE))
 
 # 不完整：一枚代币缺初始单位价值；发行企业卡上企业丙 2026-08 无数据（卡片字段按发行企业列表定义）
 out.append(screen('home-partial', '数据不完整 · 缺初始单位价值与企业缺月',
-                  hero(val='9,350,000.000001', val_sub='1 笔代币缺少初始单位价值，未计入', val_flag=PART) + '<!--@include parts/home-issuers-gap.html-->' + TOKENS_INC + TRACE))
+                  hero(val='9,350,000.000001', val_sub='已知小计（11 / 12 笔）', val_flag=PART) + '<!--@include parts/home-issuers-gap.html-->' + TOKENS_INC + TRACE))
 
 # DISC-09-A20：三个独立结果 → 仅代币恢复 → 全部恢复（回到当前身份的默认首页）。
 mixed = hero(value_at=STAT_AT) + issuer_months((['2026-10'], ISSUER_AT))
@@ -338,14 +350,34 @@ out.append(screen('home-mint-missing', '代币概要 · 数量无旧值，仅展
 
 # 无旧值时不填零、不标时间。代币展示整体失败时不显示概要。
 out.append(screen('home-stat-fail', '无旧值 · 累计发行价值暂时无法取得',
-                  hero(val=None) + ISSUERS + TOKENS_INC + TRACE))
-fail_t = state_sec('02 · TOKENS', '代币', f'<div class="state-box">{ALERT}<div><b>代币暂时无法取得</b><p>本次读取未成功，可重新读取。</p></div>'
-                   '<div class="acts"><a class="pill solid" href="#/home">重新读取</a></div></div>',
-                   '<a class="link" href="#/tokens">查看全部代币 →</a>')
-fail_i = state_sec('01 · ISSUERS', '发行企业', f'<div class="state-box">{ALERT}<b>发行企业暂时无法取得</b></div>',
-                   '<a class="link" href="#/issuers">全部企业 →</a>')
-out.append(screen('home-fail', '无旧值 · 代币展示暂时无法取得', hero(chips=False) + ISSUERS + fail_t + TRACE))
-out.append(screen('home-fail-all', '无旧值 · 全部暂时无法取得',
-                  hero(chips=False, iss=None, tok=None, val=None) + fail_i + fail_t + TRACE))
+                  hero(val=None, retry='home') + ISSUERS + TOKENS_INC + TRACE))
+# 各组重读只补回该组。S 平台统计，I 发行企业，T 代币展示（含概要）。
+failures = {
+    '': ('home', ''),
+    'T': ('home-fail', '代币展示'),
+    'I': ('home-issuers-fail', '发行企业'),
+    'S': ('home-stats-fail', '平台统计'),
+    'IT': ('home-lists-fail', '发行企业、代币展示'),
+    'ST': ('home-stats-tokens-fail', '平台统计、代币展示'),
+    'SI': ('home-stats-issuers-fail', '平台统计、发行企业'),
+    'SIT': ('home-fail-all', '全部'),
+}
+for missing, (sid, title) in failures.items():
+    if not missing:
+        continue
+    targets = {group: failures[missing.replace(group, '')][0] for group in missing}
+    stats = dict(iss=None, tok=None, val=None, retry=targets['S']) if 'S' in missing else {}
+    top = hero(chips='T' not in missing, **stats)
+    issuers = ISSUERS
+    tokens = TOKENS_INC
+    if 'I' in missing:
+        issuers = state_sec('01 · ISSUERS', '发行企业',
+                            f'<a class="pill" data-retry href="#/{targets["I"]}">重新读取</a>',
+                            '<a class="link" href="#/issuers">全部企业 →</a>')
+    if 'T' in missing:
+        tokens = state_sec('02 · TOKENS', '代币', f'<div class="state-box">{ALERT}<b>代币暂时无法取得</b>'
+                           f'<div class="acts"><a class="pill solid" data-retry href="#/{targets["T"]}">重新读取</a></div></div>',
+                           '<a class="link" href="#/tokens">查看全部代币 →</a>')
+    out.append(screen(sid, f'无旧值 · {title}暂时无法取得', top + issuers + tokens + TRACE))
 
 (SRC / '画面.html').write_text(''.join(out), encoding='utf-8')

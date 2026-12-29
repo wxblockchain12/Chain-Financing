@@ -32,6 +32,17 @@
   function pageKey(id) { id = base(id); return VAR_OF[id] || GROUP_KEY[(META[id] || {}).group] || id; }
   var qs = new URLSearchParams(location.search);
   var who = WHO_NAME[qs.get('who')] ? qs.get('who') : null;
+  // 拆分文件间后退时沿用本标签页最后一次选择，普通新开链接仍以链接参数为准。
+  var sessionKey = 'disc-demo-who';
+  function restoreWho() {
+    try {
+      var w = sessionStorage.getItem(sessionKey);
+      if (WHO_NAME[w]) who = w;
+    } catch (e) { /* 本地文件可能不支持存储 */ }
+  }
+  var navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation && navigation.type === 'back_forward') restoreWho();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) restoreWho(); }, true);
   var keepCat = qs.get('cat') === '1';
   var panelReturn = null;   // [面板画面, 关闭后回到的画面]
   var activeOverlay = null, overlayOpener = null, lastControl = null;
@@ -39,6 +50,7 @@
   function setWho(w) {
     if (!WHO_NAME[w]) return;
     who = w;
+    try { sessionStorage.setItem(sessionKey, w); } catch (e) { /* 当前文档仍可切换 */ }
     var u = new URL(location.href); u.searchParams.set('who', w); u.searchParams.delete('cat');
     if (u.href !== location.href) history.replaceState(history.state, '', u.href);
   }
@@ -49,6 +61,19 @@
     var v = D.variants[k][who] || D.variants[k].public || base(id);
     return id.indexOf('zh/') === 0 ? 'zh/' + v : v;
   }
+  window.discScreenFor = function (s) {
+    var id = s.dataset.screen, key = base(id), role = whoOf(id);
+    var prefix = id === key ? '' : 'zh/';
+    if (s.querySelector('.viewer') && role === 'funder' && who !== 'funder') {
+      return prefix + (who === 'stale' ? 'file-revoked' : 'file-locked');
+    }
+    if (!who || !role || role === who || s.hasAttribute('data-public')) return id;
+    if (VAR_OF[key]) return resolve(id);
+    if (role === 'public') return id;
+    if (s.querySelector('.viewer')) return prefix + 'file-locked';
+    var page = s.dataset.bg || prefix + pageKey(key);
+    return resolve(page);
+  };
   function isModal(s) { return !!(s && s.dataset.bg && !s.hasAttribute('data-lang-open')); }
   /* 本页没有该画面时（如企业页未连接时的“连接钱包”默认弹窗在首页），按构建写入的 DISC_ROUTES 跳到对应页面，并带上当前身份。 */
   function hrefOf(id, cat) {
@@ -62,13 +87,18 @@
   }
   /* 弹层关闭或其中的链接：以目标画面的身份为准；从“与身份无关的画面”打开的当前钱包面板，关闭后回到原画面 */
   function leave(s, id) {
-    if (s.dataset.nav === 'home' && s.querySelector('.wpop') && id === s.dataset.close) keepY = window.scrollY;
+    if (s.querySelector('.wpop') && id === s.dataset.close) keepY = window.scrollY;
     if (panelReturn && panelReturn[0] === s.dataset.screen && base(id) === base(s.dataset.close || '')) { var r = panelReturn[1]; panelReturn = null; return r; }
+    if (base(s.dataset.screen) === 'file-locked') return resolve(id);
     if (isModal(s)) adopt(id);
     return id;
   }
   function walletTarget(s) {
-    if (s.dataset.wallet) return s.dataset.walletPanel || 'wallet';
+    if (s.dataset.wallet) {
+      var panel = inLang(s.dataset.walletPanel || 'wallet');
+      if (!s.dataset.bg) panelReturn = [panel, s.dataset.screen];
+      return panel;
+    }
     if (who && who !== 'public') {
       var m = (META[base(s.dataset.screen)] || {}).mod, p = (D.panels[m] || {})[who] || (D.panels['P1-首页'] || {})[who];
       if (p) { p = inLang(p); panelReturn = [p, s.dataset.screen]; return p; }
@@ -93,7 +123,7 @@
     var target = inLang(id, want);
     if (target !== id && document.querySelector('.screen[data-screen="' + target + '"]')) history.replaceState(null, '', '#/' + target);
   })();
-  var keepY = null;
+  var keepY = null, retryFocus = null;
   function menu() { return document.getElementById('lang-menu'); }
   function setMenu(open) {
     var m = menu(), b = document.querySelector('[data-lang-btn]'); if (!m || !b) return;
@@ -111,6 +141,8 @@
       var target = s.hasAttribute('data-lang-open') && s.dataset.close ? s.dataset.close : s.dataset.screen;
       setMenu(false);
       keepY = window.scrollY;
+      if (panelReturn) panelReturn = panelReturn.map(function (id) { return inLang(id, to.dataset.langTo); });
+      if (history.state && history.state.fromHome) fromHome = history.state.fromHome;
       save(to.dataset.langTo);
       go(inLang(target, to.dataset.langTo));
       return;
@@ -121,8 +153,8 @@
     }
     if (menu() && !menu().hidden && !e.target.closest('[data-lang-wrap]') && !e.target.closest('#catalogue')) { closeMenu(); return; }
     if (e.target.closest('[data-wallet-btn]')) {
-      if (s.dataset.nav === 'home' && s.querySelector('.wpop')) return go(leave(s, s.dataset.close));
-      if (s.dataset.nav === 'home' && !s.dataset.bg && who !== 'public') keepY = window.scrollY;
+      if (s.querySelector('.wpop')) return go(leave(s, s.dataset.close));
+      if (!s.dataset.bg && who !== 'public') keepY = window.scrollY;
       go(inLang(walletTarget(s)));
       return;
     }
@@ -145,22 +177,85 @@
     if (e.key === 'Escape' && menu() && !menu().hidden) { closeMenu(); var b = document.querySelector('[data-lang-btn]'); if (b) b.focus(); return; }
     if (e.key === 'Escape' && s && s.dataset.close && s.querySelector('.scrim,.wpop,.viewer,.login-notice')) go(leave(s, s.dataset.close));
   });
+  // 评审稿只有部分对象有独立详情。示例不齐时只能显式选择打开另一份样例。
+  function sampleOnly(link, name, sample) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = link.className + ' sample-only';
+    if (link.hasAttribute('aria-label')) button.setAttribute('aria-label', link.getAttribute('aria-label'));
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.append(...link.childNodes);
+    link.replaceWith(button);
+    button.onclick = function () {
+      var zh = lang() === 'zh', dialog = document.createElement('dialog');
+      dialog.className = 'sample-choice';
+      dialog.setAttribute('aria-label', name);
+      var title = document.createElement('h2'), text = document.createElement('p');
+      var back = document.createElement('button'), open = document.createElement('a');
+      title.textContent = name;
+      text.textContent = zh ? '原型中没有该对象的独立画面。' : 'This prototype has no separate screen for this item.';
+      back.type = 'button'; back.className = 'pill'; back.textContent = zh ? '返回' : 'Back';
+      open.className = 'pill solid';
+      open.textContent = zh ? '查看代币 A 示例' : 'View token A example';
+      open.href = hrefOf(resolve(inLang(sample)));
+      dialog.append(title, text, back, open);
+      document.body.appendChild(dialog);
+      back.onclick = function () { dialog.close(); };
+      dialog.onclose = function () { dialog.remove(); };
+      dialog.showModal();
+    };
+  }
+  function bindSamples() {
+    document.querySelectorAll('.screen[data-nav="home"] .tcard').forEach(function (card) {
+      var token = card.querySelector('.t-name').textContent;
+      var cover = card.querySelector('.tc-cover');
+      if (token !== '示例应收代币 A' && base(cover.hash.slice(2)) === 'token') sampleOnly(cover, token, 'token');
+    });
+  }
+  // 从首页进入代币或企业筛选列表时，返回入口跟随来处。分文件链接也带上来处。
+  var fromHome = qs.get('from');
+  function homeBack(s) {
+    var back = s.querySelector('a.back');
+    if (!back) return;
+    if (!back.dataset.original) {
+      back.dataset.original = back.getAttribute('href');
+      back.dataset.label = back.textContent;
+    }
+    var home = history.state && history.state.fromHome;
+    if (fromHome && pageKey(fromHome) === 'home' && META[base(fromHome)]) {
+      home = fromHome;
+      history.replaceState({ fromHome: home }, '', location.href);
+      fromHome = null;
+    }
+    back.href = home ? hrefOf(resolve(inLang(home))) : back.dataset.original;
+    back.textContent = home ? (lang() === 'zh' ? '← 返回首页' : '← Back to home') : back.dataset.label;
+  }
   /* 页面内链接（含页头导航、页脚）沿用当前语言与身份。弹层内链接以目标画面的身份为准。画面目录自己处理。 */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#catalogue')) return;
     var m = a.getAttribute('href').match(/^(?:\.\.\/[^?#]+(?:\?[^#]*)?)?#\/(.+)$/); if (!m) return;
     var s = cur(), id = inLang(decodeURIComponent(m[1]));
+    if (a.matches('[data-retry],.ec-retry')) {
+      keepY = window.scrollY;
+      var group = a.closest('.ecard,.block,.hero-visual');
+      if (group) retryFocus = [group.classList[0], Array.from(s.getElementsByClassName(group.classList[0])).indexOf(group)];
+    }
     // DISC-09-A16：保留首页及阅读位置，只恢复页头登录入口。不要改写可复用的退出链接。
-    if (s && s.dataset.nav === 'home' && a.hasAttribute('data-logout')) {
+    if (s && a.hasAttribute('data-logout')) {
       e.preventDefault();
       keepY = window.scrollY;
       setWho('public');
       overlayOpener = document.querySelector('[data-wallet-btn]');
-      go(panelReturn && pageKey(panelReturn[1]) === 'home' ? panelReturn[1] : id);
+      go(panelReturn ? resolve(panelReturn[1]) : id);
       return;
     }
     id = s && isModal(s) ? leave(s, id) : resolve(id);
-    a.setAttribute('href', hrefOf(id));
+    var href = hrefOf(id);
+    if (s && s.dataset.nav === 'home' && a.matches('.tc-cover,.ec-foot a:not(.ec-retry)') && base(id) !== 'tokens-dd-issuer') {
+      if (has(id)) fromHome = base(s.dataset.screen);
+      else href = href.replace('#/', '&from=' + encodeURIComponent(base(s.dataset.screen)) + '#/');
+    }
+    a.setAttribute('href', href);
   }, true);
   /* ---------- 画面目录 ---------- */
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -197,7 +292,9 @@
     var s = cur(); keepCat = true;
     if (t.dataset.whoSet) {
       setWho(t.dataset.whoSet);
-      var target = isModal(s) ? s.dataset.close : s.dataset.screen;
+      var target = isModal(s) ? (s.dataset.close || s.dataset.bg) : s.dataset.screen;
+      if (panelReturn && panelReturn[0] === s.dataset.screen) target = panelReturn[1];
+      if (s.querySelector('.viewer') && who !== 'funder') target = inLang(who === 'stale' ? 'file-revoked' : 'file-locked');
       /* 当前画面只属于另一身份（如资金方的读取失败画面）时，回到该页面在新身份下的画面 */
       var w = whoOf(target);
       if (w && w !== who && D.variants[pageKey(target)]) target = inLang(pageKey(target));
@@ -205,7 +302,8 @@
       if (target === s.dataset.screen) { sync(); return; }
       go(target); return;
     }
-    if (t.dataset.catGo) adopt(t.dataset.catGo);
+    if (t.dataset.catGo === 'file-locked') setWho('public');
+    else if (t.dataset.catGo) adopt(t.dataset.catGo);
     var id = t.dataset.catGo ? inLang(t.dataset.catGo) : inLang(resolve(t.dataset.catPage));
     t.setAttribute('href', hrefOf(id, true));
   }, true);
@@ -214,7 +312,14 @@
   }, true);
   function sync() {
     var s = cur(); if (!s) return;
-    if (s.hasAttribute('data-public') && who !== 'public') setWho('public');
+    var choice = document.querySelector('dialog.sample-choice[open]');
+    if (choice) choice.close();
+    if (!isModal(s)) homeBack(s);
+    var nextWho = s.hasAttribute('data-public') ? 'public' : who;
+    if (new URLSearchParams(location.search).get('who') !== nextWho) setWho(nextWho);
+    if (base(s.dataset.screen) === 'file-locked') {
+      s.querySelector('.v-state .pill.solid').hidden = who !== 'public';
+    }
     var l = lang();
     document.documentElement.dataset.lang = l;
     document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
@@ -225,13 +330,14 @@
     document.querySelectorAll('[data-lang-to]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.langTo === l ? 'true' : 'false'); });
     setMenu(s.hasAttribute('data-lang-open'));
     if (panelReturn && panelReturn[0] !== s.dataset.screen) panelReturn = null;
-    // 空、缺数据等首页共用钱包面板，面板下方沿用打开时的静态画面。
-    if (s.dataset.nav === 'home' && s.querySelector('.wpop')) {
-      var source = panelReturn && pageKey(panelReturn[1]) === 'home' ? panelReturn[1] : s.dataset.bg;
+    // 钱包面板沿用实际打开它的列表、对象或明细，避免背景换成其他演示对象。
+    if (s.querySelector('.wpop')) {
+      var source = panelReturn && has(panelReturn[1]) ? panelReturn[1] : s.dataset.bg;
       var bg = s.querySelector('.bg');
       if ((bg.dataset.source || s.dataset.bg) !== source) {
-        var home = document.querySelector('.screen[data-screen="' + source + '"]');
-        bg.replaceChildren(...Array.from(home.children, node => node.cloneNode(true)));
+        var origin = document.querySelector('.screen[data-screen="' + source + '"]');
+        bg.replaceChildren(...Array.from(origin.children, node => node.cloneNode(true)));
+        bg.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
         bg.dataset.source = source;
       }
     }
@@ -239,6 +345,15 @@
     var cat = document.getElementById('catalogue');
     if (cat && keepCat) { cat.open = true; keepCat = false; }
     if (keepY !== null) { var y = keepY; keepY = null; window.scrollTo(0, y); }
+    if (retryFocus) {
+      var group = s.getElementsByClassName(retryFocus[0])[retryFocus[1]];
+      retryFocus = null;
+      if (group) {
+        var target = group.querySelector('.ec-retry,.ec-cover,h2') || group;
+        if (!target.matches('a,button')) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
     var d = s.querySelector('.dlg,.wpop,.viewer');
     if (d && !activeOverlay) overlayOpener = lastControl || document.activeElement;
     if (d) {
@@ -253,11 +368,13 @@
     lastControl = null;
   }
   function init() {
-    if (!who) { var s = cur(); setWho((s && whoOf(s.dataset.screen)) || 'public'); }
-    else { var u = new URL(location.href); if (u.searchParams.has('cat')) { u.searchParams.delete('cat'); history.replaceState(history.state, '', u.href); } }
+    bindSamples();
+    var s = cur();
+    setWho(who || (s && whoOf(s.dataset.screen)) || 'public');
     sync();
   }
   window.addEventListener('hashchange', sync);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   function scrolled() { document.documentElement.classList.toggle('scrolled', window.scrollY > 4); }
   window.addEventListener('scroll', scrolled, { passive: true }); scrolled();
@@ -278,14 +395,53 @@
  * 链上地址、合约地址、交易哈希：[data-copy] 复制完整值并短暂提示；[data-explorer] 打开区块链浏览器（原型不跳转，地址由网络配置提供）。 */
 (function () {
   function cur() { return document.querySelector('.screen.on'); }
-  function copy(btn) {
-    var v = btn.dataset.copy;
-    function done() { btn.classList.add('copied'); setTimeout(function () { btn.classList.remove('copied'); }, 1200); }
-    function fallback() {
-      var t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* 浏览器不允许时只给提示 */ } t.remove(); done();
+  var copyRun = 0, feedback, copied;
+  function clearCopy() {
+    copyRun++;
+    if (feedback) feedback.remove();
+    if (copied) copied.classList.remove('copied');
+    feedback = copied = null;
+  }
+  window.addEventListener('hashchange', clearCopy);
+  window.addEventListener('pagehide', clearCopy);
+  async function copy(btn) {
+    clearCopy();
+    var run = copyRun, v = btn.dataset.copy, screen = cur(), ok = false;
+    if (!v || !screen.contains(btn) || btn.closest('[inert]')) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(v);
+        ok = true;
+      } else {
+        var t = document.createElement('textarea');
+        t.value = v; t.readOnly = true; t.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(t);
+        try { t.select(); ok = document.execCommand('copy') === true; }
+        finally { t.remove(); btn.focus({ preventScroll: true }); }
+      }
+    } catch (e) { /* 拒绝写入时保留手动复制，不展示系统异常 */ }
+    if (run !== copyRun || screen !== cur()) return;
+    var zh = document.documentElement.dataset.lang === 'zh';
+    feedback = document.createElement('div');
+    feedback.className = 'copy-result';
+    feedback.setAttribute('role', 'status');
+    screen.appendChild(feedback);
+    if (ok) {
+      copied = btn;
+      btn.classList.add('copied');
+      feedback.textContent = zh ? '已复制' : 'Copied';
+      setTimeout(function () { if (run === copyRun) clearCopy(); }, 1500);
+    } else {
+      var field = document.createElement('input'), close = document.createElement('button');
+      feedback.textContent = zh ? '复制失败，请手动复制' : 'Copy failed. Copy the value manually.';
+      field.readOnly = true; field.value = v; field.setAttribute('aria-label', feedback.textContent);
+      close.type = 'button'; close.textContent = zh ? '关闭' : 'Close';
+      function dismiss() { clearCopy(); btn.focus({ preventScroll: true }); }
+      close.onclick = dismiss;
+      feedback.onkeydown = function (e) { if (e.key === 'Escape') { e.stopPropagation(); dismiss(); } };
+      feedback.append(field, close);
+      field.focus({ preventScroll: true }); field.select();
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, fallback); else fallback();
   }
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-copy]');

@@ -1,5 +1,7 @@
 {
  "exact": {
+  "原件暂不能预览或下载": "Original unavailable for preview or download",
+  "仅获授权的钱包可预览和下载原件。": "Only authorized wallets can preview and download originals.",
   "连接钱包": "Connect wallet",
   "暂时无法取得": "Temporarily unavailable",
   "未更新": "Not updated",
@@ -18,7 +20,7 @@
   "已成立项目数": "Projects established",
   "已发布需求数": "Requests published",
   "成功融资笔数": "Successful financings",
-  "近 6 月成功融资": "Successful financings (last 6 completed UTC months)",
+  "近 6 月成功融资": "Successful financings (6 months)",
   "网络": "Network",
   "链 ID": "Chain ID",
   "代币符号": "Symbol",

@@ -79,3 +79,5 @@ section.block{padding-top:68px}
 .hnet-v .chip b{font-size:19px}
 .hnet-v .chip b small{margin-left:2px}
 .hnet-v:not(:has(.hnet)) .n3{left:50%;transform:translateX(-50%);top:76%}
+
+.hnet-v .stat-retry{position:absolute;top:48%;right:4%;z-index:3;padding:10px 0;color:var(--issuer-b);text-decoration:underline;text-underline-offset:4px}

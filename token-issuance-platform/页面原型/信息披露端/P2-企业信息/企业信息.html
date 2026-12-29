@@ -157,6 +157,9 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
   & .ec-fin-c i{width:clamp(14px,1.2vw,17px);background:var(--card-zero);border-radius:2px 2px 0 0}
   & .ec-fin-c i.on{background:linear-gradient(180deg,#2855e6,#629aff);border-radius:4px 4px 0 0}
   & .ec-fin-c div:has(i:not(.on,.gap)) em{color:var(--card-sub);font-weight:400;font-size:12px}
+  & .ec-fin-c:has(.ec-unread)::before{display:none}
+  & .ec-fin-c:has(.ec-unread)>div:not(.ec-unread)::before{content:"";position:absolute;bottom:21px;inset-inline:0;height:1px;background:var(--card-rule)}
+  & .ec-unread em{color:var(--wave-c-warn);margin-bottom:9px}
   & .ec-fin-c i.gap{height:34px;border:1px dashed var(--card-sub);background:repeating-linear-gradient(135deg,transparent 0 3px,var(--card-edge) 3px 5px)}
   & .ec-fin-c i.gap+span{font-weight:700;color:var(--wave-c-warn)}
   & .ec-fin-h .ec-gap{display:flex;align-items:center;min-height:36px;font-size:14px;font-weight:700;color:var(--wave-c-warn);line-height:1.45}
@@ -344,8 +347,8 @@ html[data-lang="en"] .issuers.whole .ec-id{max-width:60%}
 .ihero .hk em{line-height:20px;font-variant-numeric:tabular-nums}
 .ihero .hk em span{color:inherit;font:inherit;letter-spacing:0}
 .ihero .hk em strong{color:var(--card-text)}
-.screen[data-nav="issuers"] .issuers.whole .ec-foot:has(.ec-retry){padding-left:var(--card-x);justify-content:space-between}
-.screen[data-nav="issuers"] .ec-retry{text-decoration:underline;text-underline-offset:4px}
+.issuers.whole .ec-foot:has(.ec-retry){padding-left:var(--card-x);justify-content:space-between}
+.issuers.whole .ec-retry{text-decoration:underline;text-underline-offset:4px}
 .ihero .hk-access{grid-column:span 2;align-self:center}
 .screen[data-nav="issuers"] .hk-access .lock-panel{min-height:0;flex-direction:row;padding:14px 20px;color:var(--card-text)}
 .screen[data-nav="issuers"] .hk-access .lock-panel .lk{width:20px;height:20px;padding:0;background:none;box-shadow:none}
@@ -640,7 +643,7 @@ html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:no
 .ov-cells.c4w{grid-template-columns:repeat(3,minmax(0,.8fr)) minmax(0,1.6fr)}
 .ops-grp .ctiles.c3 .kv b small{display:block;margin:2px 0 0}
 /* ---------- WS-758 · PRD v2.3：固定页头、语言下拉、首页整卡进入企业页 ---------- */
-.site-head{position:sticky;top:0;z-index:20;transition:background-color .2s,box-shadow .2s}
+.site-head{position:sticky;top:0;z-index:35;transition:background-color .2s,box-shadow .2s}
 html.scrolled .site-head{background:color-mix(in srgb,var(--wave-bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--wave-line-soft),0 8px 24px rgba(22,22,22,.05)}
 .wanchor{position:sticky;top:88px}
 .seg{top:100px}
@@ -709,8 +712,10 @@ html.scrolled .site-head{background:color-mix(in srgb,var(--wave-bg) 94%,transpa
 .hx-b:hover,.hx-b:focus-visible{background:var(--wave-violet-wash);color:var(--wave-brand)}
 .hx-b .ic{width:15px;height:15px}
 .hx-b.copied{color:var(--wave-brand)}
-.hx-b.copied::after{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:var(--paper-blue);color:var(--card-blue);font-size:12px;white-space:nowrap;content:"Copied"}
-html[data-lang="zh"] .hx-b.copied::after{content:"已复制"}
+.copy-result{display:flex;align-items:center;gap:12px;position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:1200;padding:14px 20px;border-radius:14px;background:var(--wave-ink);color:white;font-size:14px;box-shadow:var(--float-shadow);white-space:nowrap}
+.copy-result input{width:32ch;font:14px monospace;padding:7px 10px;color:var(--wave-ink);background:white;border-radius:6px}
+.copy-result button{color:inherit;text-decoration:underline;cursor:pointer;background:transparent;border:0;padding:8px}
+.v-state .pill[hidden]{display:none}
 .tsec .f b .hx .mono,.ltable .hx .mono{word-break:normal;font-size:13px}
 .grp{margin-top:56px;scroll-margin-top:164px}
 .grp-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding-bottom:14px;border-bottom:1px solid var(--card-edge)}
@@ -845,6 +850,16 @@ html[data-tview="cards"] .ttable{display:none}
 .hx.full .mono{white-space:normal;word-break:break-all;font-size:12px}
 .hx.full .hx-b{vertical-align:middle}
 .fh{display:block;overflow-wrap:anywhere}
+
+button.sample-only{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
+.sample-choice{border:0;margin:auto;padding:28px;border-radius:var(--radius-card);box-shadow:var(--wave-card-shadow);color:var(--wave-ink)}
+.sample-choice::backdrop{background:rgb(0 0 0 / 40%)}
+.sample-choice h2{font-size:21px}
+.sample-choice p{margin:12px 0 24px}
+.sample-choice a{margin-left:12px}
+
+/* 等待态已有同名弹窗标题。 */
+.dlg .dh + .wait b{display:none}
 </style>
 </head>
 <body>
@@ -990,7 +1005,7 @@ html[data-tview="cards"] .ttable{display:none}
   <div class="ec-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>
     <div class="ec-id"><span class="ec-name">企业丙（演示）</span><span><svg class="region-pin" aria-hidden="true" viewBox="0 0 24 24"><use href="#region-pin"/></svg>United Arab Emirates</span></div></div>
   <div class="ec-fin" aria-label="Successful financings per month, 2026-06 to 2026-11 (UTC)">
-    <div class="ec-fin-h"><span class="ec-l">Successful financings (last 6 completed UTC months)</span><b class="ec-v">1<small></small></b></div>
+    <div class="ec-fin-h"><span class="ec-l">Successful financings (6 months)</span><b class="ec-v">1<small></small></b></div>
     <div class="ec-plot"><div class="ec-fin-c"><div title="2026-06: 0 successful financings"><em>0</em><i style="height:4px"></i><span>06</span></div><div title="2026-07: 0 successful financings"><em>0</em><i style="height:4px"></i><span>07</span></div><div title="2026-08: 0 successful financings"><em>0</em><i style="height:4px"></i><span>08</span></div><div title="2026-09: 0 successful financings"><em>0</em><i style="height:4px"></i><span>09</span></div><div title="2026-10: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>10</span></div><div title="2026-11: 0 successful financings"><em>0</em><i style="height:4px"></i><span>11</span></div></div><span class="ec-months">2026-06 – 2026-11 UTC</span></div>
   </div>
   <div class="ec-nums">
@@ -1004,7 +1019,7 @@ html[data-tview="cards"] .ttable{display:none}
   <div class="ec-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>
     <div class="ec-id"><span class="ec-name">企业甲（演示）</span><span><svg class="region-pin" aria-hidden="true" viewBox="0 0 24 24"><use href="#region-pin"/></svg>Hong Kong, China</span></div></div>
   <div class="ec-fin" aria-label="Successful financings per month, 2026-06 to 2026-11 (UTC)">
-    <div class="ec-fin-h"><span class="ec-l">Successful financings (last 6 completed UTC months)</span><b class="ec-v">3<small></small></b></div>
+    <div class="ec-fin-h"><span class="ec-l">Successful financings (6 months)</span><b class="ec-v">3<small></small></b></div>
     <div class="ec-plot"><div class="ec-fin-c"><div title="2026-06: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>06</span></div><div title="2026-07: 0 successful financings"><em>0</em><i style="height:4px"></i><span>07</span></div><div title="2026-08: 0 successful financings"><em>0</em><i style="height:4px"></i><span>08</span></div><div title="2026-09: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>09</span></div><div title="2026-10: 0 successful financings"><em>0</em><i style="height:4px"></i><span>10</span></div><div title="2026-11: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>11</span></div></div><span class="ec-months">2026-06 – 2026-11 UTC</span></div>
   </div>
   <div class="ec-nums">
@@ -1018,7 +1033,7 @@ html[data-tview="cards"] .ttable{display:none}
   <div class="ec-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>
     <div class="ec-id"><span class="ec-name">企业乙（演示）</span><span><svg class="region-pin" aria-hidden="true" viewBox="0 0 24 24"><use href="#region-pin"/></svg>Singapore</span></div></div>
   <div class="ec-fin" aria-label="Successful financings per month, 2026-06 to 2026-11 (UTC)">
-    <div class="ec-fin-h"><span class="ec-l">Successful financings (last 6 completed UTC months)</span><b class="ec-v">3<small></small></b></div>
+    <div class="ec-fin-h"><span class="ec-l">Successful financings (6 months)</span><b class="ec-v">3<small></small></b></div>
     <div class="ec-plot"><div class="ec-fin-c"><div title="2026-06: 0 successful financings"><em>0</em><i style="height:4px"></i><span>06</span></div><div title="2026-07: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>07</span></div><div title="2026-08: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>08</span></div><div title="2026-09: 0 successful financings"><em>0</em><i style="height:4px"></i><span>09</span></div><div title="2026-10: 0 successful financings"><em>0</em><i style="height:4px"></i><span>10</span></div><div title="2026-11: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>11</span></div></div><span class="ec-months">2026-06 – 2026-11 UTC</span></div>
   </div>
   <div class="ec-nums">
@@ -1037,7 +1052,7 @@ html[data-tview="cards"] .ttable{display:none}
   <div class="ec-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>
     <div class="ec-id"><span class="ec-name">企业丙（演示）</span><span><svg class="region-pin" aria-hidden="true" viewBox="0 0 24 24"><use href="#region-pin"/></svg>United Arab Emirates</span></div></div>
   <div class="ec-fin" aria-label="Successful financings per month, 2026-06 to 2026-11 (UTC)">
-    <div class="ec-fin-h"><span class="ec-l">Successful financings (last 6 completed UTC months)</span><b class="ec-v">1<small></small></b></div>
+    <div class="ec-fin-h"><span class="ec-l">Successful financings (6 months)</span><b class="ec-v">1<small></small></b></div>
     <div class="ec-plot"><div class="ec-fin-c"><div title="2026-06: 0 successful financings"><em>0</em><i style="height:4px"></i><span>06</span></div><div title="2026-07: 0 successful financings"><em>0</em><i style="height:4px"></i><span>07</span></div><div title="2026-08: 0 successful financings"><em>0</em><i style="height:4px"></i><span>08</span></div><div title="2026-09: 0 successful financings"><em>0</em><i style="height:4px"></i><span>09</span></div><div title="2026-10: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>10</span></div><div title="2026-11: 0 successful financings"><em>0</em><i style="height:4px"></i><span>11</span></div></div><span class="ec-months">2026-06 – 2026-11 UTC</span></div>
   </div>
   <div class="ec-nums">
@@ -1051,7 +1066,7 @@ html[data-tview="cards"] .ttable{display:none}
   <div class="ec-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>
     <div class="ec-id"><span class="ec-name">企业甲（演示）</span><span><svg class="region-pin" aria-hidden="true" viewBox="0 0 24 24"><use href="#region-pin"/></svg>Hong Kong, China</span></div></div>
   <div class="ec-fin" aria-label="Successful financings per month, 2026-06 to 2026-11 (UTC)">
-    <div class="ec-fin-h"><span class="ec-l">Successful financings (last 6 completed UTC months)</span><b class="ec-v">3<small></small></b></div>
+    <div class="ec-fin-h"><span class="ec-l">Successful financings (6 months)</span><b class="ec-v">3<small></small></b></div>
     <div class="ec-plot"><div class="ec-fin-c"><div title="2026-06: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>06</span></div><div title="2026-07: 0 successful financings"><em>0</em><i style="height:4px"></i><span>07</span></div><div title="2026-08: 0 successful financings"><em>0</em><i style="height:4px"></i><span>08</span></div><div title="2026-09: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>09</span></div><div title="2026-10: 0 successful financings"><em>0</em><i style="height:4px"></i><span>10</span></div><div title="2026-11: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>11</span></div></div><span class="ec-months">2026-06 – 2026-11 UTC</span></div>
   </div>
   <div class="ec-nums">
@@ -1065,7 +1080,7 @@ html[data-tview="cards"] .ttable{display:none}
   <div class="ec-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>
     <div class="ec-id"><span class="ec-name">企业乙（演示）</span><span><svg class="region-pin" aria-hidden="true" viewBox="0 0 24 24"><use href="#region-pin"/></svg>Singapore</span></div></div>
   <div class="ec-fin" aria-label="Successful financings per month, 2026-06 to 2026-11 (UTC)">
-    <div class="ec-fin-h"><span class="ec-l">Successful financings (last 6 completed UTC months)</span><b class="ec-v">3<small></small></b></div>
+    <div class="ec-fin-h"><span class="ec-l">Successful financings (6 months)</span><b class="ec-v">3<small></small></b></div>
     <div class="ec-plot"><div class="ec-fin-c"><div title="2026-06: 0 successful financings"><em>0</em><i style="height:4px"></i><span>06</span></div><div title="2026-07: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>07</span></div><div title="2026-08: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>08</span></div><div title="2026-09: 0 successful financings"><em>0</em><i style="height:4px"></i><span>09</span></div><div title="2026-10: 0 successful financings"><em>0</em><i style="height:4px"></i><span>10</span></div><div title="2026-11: 1 successful financings"><em>1</em><i class="on" style="height:12px"></i><span>11</span></div></div><span class="ec-months">2026-06 – 2026-11 UTC</span></div>
   </div>
   <div class="ec-nums">
@@ -1683,8 +1698,8 @@ html[data-tview="cards"] .ttable{display:none}
 </footer>
 <details id="catalogue"><summary>画面目录 · 演示数据</summary><div class="cat"></div></details>
 <script src="../_shared/disclosure.js"></script>
-<script>window.DISC_ROUTES={"home": "../P1-首页/首页.html", "zh/home": "../P1-首页/首页.html", "home-funder": "../P1-首页/首页.html", "zh/home-funder": "../P1-首页/首页.html", "home-limited": "../P1-首页/首页.html", "zh/home-limited": "../P1-首页/首页.html", "home-revert": "../P1-首页/首页.html", "zh/home-revert": "../P1-首页/首页.html", "home-dec28": "../P1-首页/首页.html", "zh/home-dec28": "../P1-首页/首页.html", "home-dec29": "../P1-首页/首页.html", "zh/home-dec29": "../P1-首页/首页.html", "home-cutoffs": "../P1-首页/首页.html", "zh/home-cutoffs": "../P1-首页/首页.html", "home-request-restored": "../P1-首页/首页.html", "zh/home-request-restored": "../P1-首页/首页.html", "home-dec-pending": "../P1-首页/首页.html", "zh/home-dec-pending": "../P1-首页/首页.html", "home-dec-full": "../P1-首页/首页.html", "zh/home-dec-full": "../P1-首页/首页.html", "home-jan01": "../P1-首页/首页.html", "zh/home-jan01": "../P1-首页/首页.html", "home-dec-corrected": "../P1-首页/首页.html", "zh/home-dec-corrected": "../P1-首页/首页.html", "home-empty": "../P1-首页/首页.html", "zh/home-empty": "../P1-首页/首页.html", "home-partial": "../P1-首页/首页.html", "zh/home-partial": "../P1-首页/首页.html", "home-stale": "../P1-首页/首页.html", "zh/home-stale": "../P1-首页/首页.html", "home-recovered": "../P1-首页/首页.html", "zh/home-recovered": "../P1-首页/首页.html", "home-months-same": "../P1-首页/首页.html", "zh/home-months-same": "../P1-首页/首页.html", "home-months-split": "../P1-首页/首页.html", "zh/home-months-split": "../P1-首页/首页.html", "home-mint-stale": "../P1-首页/首页.html", "zh/home-mint-stale": "../P1-首页/首页.html", "home-mint-missing": "../P1-首页/首页.html", "zh/home-mint-missing": "../P1-首页/首页.html", "home-stat-fail": "../P1-首页/首页.html", "zh/home-stat-fail": "../P1-首页/首页.html", "home-fail": "../P1-首页/首页.html", "zh/home-fail": "../P1-首页/首页.html", "home-fail-all": "../P1-首页/首页.html", "zh/home-fail-all": "../P1-首页/首页.html", "connect": "../P1-首页/首页.html", "zh/connect": "../P1-首页/首页.html", "connect-wallet": "../P1-首页/首页.html", "zh/connect-wallet": "../P1-首页/首页.html", "connect-verify": "../P1-首页/首页.html", "zh/connect-verify": "../P1-首页/首页.html", "connect-ok": "../P1-首页/首页.html", "zh/connect-ok": "../P1-首页/首页.html", "verify-nomatch": "../P1-首页/首页.html", "zh/verify-nomatch": "../P1-首页/首页.html", "verify-unconfirmed": "../P1-首页/首页.html", "zh/verify-unconfirmed": "../P1-首页/首页.html", "connect-cancel": "../P1-首页/首页.html", "zh/connect-cancel": "../P1-首页/首页.html", "connect-refused": "../P1-首页/首页.html", "zh/connect-refused": "../P1-首页/首页.html", "connect-fail": "../P1-首页/首页.html", "zh/connect-fail": "../P1-首页/首页.html", "connect-locked": "../P1-首页/首页.html", "zh/connect-locked": "../P1-首页/首页.html", "connect-launch": "../P1-首页/首页.html", "zh/connect-launch": "../P1-首页/首页.html", "sign-fail": "../P1-首页/首页.html", "zh/sign-fail": "../P1-首页/首页.html", "sign-changed": "../P1-首页/首页.html", "zh/sign-changed": "../P1-首页/首页.html", "wallet": "../P1-首页/首页.html", "zh/wallet": "../P1-首页/首页.html", "wallet-nomatch": "../P1-首页/首页.html", "zh/wallet-nomatch": "../P1-首页/首页.html", "wallet-stale": "../P1-首页/首页.html", "zh/wallet-stale": "../P1-首页/首页.html", "lang-menu": "../P1-首页/首页.html", "zh/lang-menu": "../P1-首页/首页.html", "tokens": "../P3-代币详情/代币详情.html", "zh/tokens": "../P3-代币详情/代币详情.html", "tokens-dd-issuer": "../P3-代币详情/代币详情.html", "zh/tokens-dd-issuer": "../P3-代币详情/代币详情.html", "tokens-dd-net": "../P3-代币详情/代币详情.html", "zh/tokens-dd-net": "../P3-代币详情/代币详情.html", "tokens-dd-valid": "../P3-代币详情/代币详情.html", "zh/tokens-dd-valid": "../P3-代币详情/代币详情.html", "tokens-cards": "../P3-代币详情/代币详情.html", "zh/tokens-cards": "../P3-代币详情/代币详情.html", "tokens-more": "../P3-代币详情/代币详情.html", "zh/tokens-more": "../P3-代币详情/代币详情.html", "tokens-more-fail": "../P3-代币详情/代币详情.html", "zh/tokens-more-fail": "../P3-代币详情/代币详情.html", "tokens-issuer": "../P3-代币详情/代币详情.html", "zh/tokens-issuer": "../P3-代币详情/代币详情.html", "tokens-empty": "../P3-代币详情/代币详情.html", "zh/tokens-empty": "../P3-代币详情/代币详情.html", "tokens-fail": "../P3-代币详情/代币详情.html", "zh/tokens-fail": "../P3-代币详情/代币详情.html", "tokens-partial": "../P3-代币详情/代币详情.html", "zh/tokens-partial": "../P3-代币详情/代币详情.html", "token": "../P3-代币详情/代币详情.html", "zh/token": "../P3-代币详情/代币详情.html", "token-funder": "../P3-代币详情/代币详情.html", "zh/token-funder": "../P3-代币详情/代币详情.html", "token-revert": "../P3-代币详情/代币详情.html", "zh/token-revert": "../P3-代币详情/代币详情.html", "token-fail": "../P3-代币详情/代币详情.html", "zh/token-fail": "../P3-代币详情/代币详情.html", "token-burned": "../P3-代币详情/代币详情.html", "zh/token-burned": "../P3-代币详情/代币详情.html", "token-missing": "../P3-代币详情/代币详情.html", "zh/token-missing": "../P3-代币详情/代币详情.html", "file-view-bl": "../P3-代币详情/代币详情.html", "zh/file-view-bl": "../P3-代币详情/代币详情.html", "token-connect": "../P3-代币详情/代币详情.html", "zh/token-connect": "../P3-代币详情/代币详情.html", "token-connect-wallet": "../P3-代币详情/代币详情.html", "zh/token-connect-wallet": "../P3-代币详情/代币详情.html", "token-connect-verify": "../P3-代币详情/代币详情.html", "zh/token-connect-verify": "../P3-代币详情/代币详情.html", "token-connect-ok": "../P3-代币详情/代币详情.html", "zh/token-connect-ok": "../P3-代币详情/代币详情.html", "token-connect-cancel": "../P3-代币详情/代币详情.html", "zh/token-connect-cancel": "../P3-代币详情/代币详情.html", "token-connect-refused": "../P3-代币详情/代币详情.html", "zh/token-connect-refused": "../P3-代币详情/代币详情.html", "token-connect-fail": "../P3-代币详情/代币详情.html", "zh/token-connect-fail": "../P3-代币详情/代币详情.html", "token-connect-locked": "../P3-代币详情/代币详情.html", "zh/token-connect-locked": "../P3-代币详情/代币详情.html", "token-connect-launch": "../P3-代币详情/代币详情.html", "zh/token-connect-launch": "../P3-代币详情/代币详情.html", "token-sign-fail": "../P3-代币详情/代币详情.html", "zh/token-sign-fail": "../P3-代币详情/代币详情.html", "token-wallet": "../P3-代币详情/代币详情.html", "zh/token-wallet": "../P3-代币详情/代币详情.html", "token-wallet-stale": "../P3-代币详情/代币详情.html", "zh/token-wallet-stale": "../P3-代币详情/代币详情.html", "file-view": "../P3-代币详情/代币详情.html", "zh/file-view": "../P3-代币详情/代币详情.html", "file-fail": "../P3-代币详情/代币详情.html", "zh/file-fail": "../P3-代币详情/代币详情.html", "file-locked": "../P3-代币详情/代币详情.html", "zh/file-locked": "../P3-代币详情/代币详情.html", "file-revoked": "../P3-代币详情/代币详情.html", "zh/file-revoked": "../P3-代币详情/代币详情.html"};
-window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities": [["public", "公众 · 未连接钱包", "公众"], ["funder", "资金方 · 可查看全部", "资金方"], ["nomatch", "已连接 · 未获得阅读范围", "未获范围"], ["stale", "已连接 · 暂时无法确认可查看的内容", "无法确认"]], "variants": {"home": {"public": "home", "funder": "home-funder", "nomatch": "home-limited", "stale": "home-revert"}, "issuer": {"public": "issuer", "funder": "issuer-funder", "stale": "issuer-revert"}, "fin-detail": {"public": "fin-detail-public", "funder": "fin-detail", "stale": "fin-detail-revert"}, "ops-detail": {"public": "ops-detail-public", "funder": "ops-detail"}, "issuer-nonissuer": {"public": "issuer-nonissuer", "funder": "issuer-nonissuer-funder"}, "fin-detail-d": {"public": "fin-detail-d-public", "funder": "fin-detail-d"}, "issuer-split": {"public": "issuer-split-public", "funder": "issuer-split"}, "fin-detail-split": {"public": "fin-detail-split-public", "funder": "fin-detail-split"}, "ops-detail-split": {"public": "ops-detail-split-public", "funder": "ops-detail-split"}, "issuer-fail": {"public": "issuer-fail-public", "funder": "issuer-fail"}, "detail-fail": {"public": "detail-fail-public", "funder": "detail-fail"}, "issuer-stale": {"public": "issuer-stale-public", "funder": "issuer-stale"}, "fin-detail-stale": {"public": "fin-detail-stale-public", "funder": "fin-detail-stale"}, "ops-detail-stale": {"public": "ops-detail-stale-public", "funder": "ops-detail-stale"}, "issuer-partial": {"public": "issuer-partial-public", "funder": "issuer-partial"}, "fin-detail-partial": {"public": "fin-detail-partial-public", "funder": "fin-detail-partial"}, "ops-detail-partial": {"public": "ops-detail-partial-public", "funder": "ops-detail-partial"}, "issuer-repair": {"public": "issuer-repair-public", "funder": "issuer-repair"}, "fin-detail-repair": {"public": "fin-detail-repair-public", "funder": "fin-detail-repair"}, "ops-detail-repair": {"public": "ops-detail-repair-public", "funder": "ops-detail-repair"}, "issuer-closed": {"public": "issuer-closed-public", "funder": "issuer-closed"}, "fin-detail-closed": {"public": "fin-detail-closed-public", "funder": "fin-detail-closed"}, "ops-detail-closed": {"public": "ops-detail-closed-public", "funder": "ops-detail-closed"}, "token": {"public": "token", "funder": "token-funder", "stale": "token-revert"}}, "panels": {"P1-首页": {"funder": "wallet", "nomatch": "wallet-nomatch", "stale": "wallet-stale"}, "P2-企业信息": {"funder": "issuer-wallet", "stale": "issuer-wallet-stale"}, "P3-代币详情": {"funder": "token-wallet", "stale": "token-wallet-stale"}}, "pages": [["首页", "home"], ["发行企业", "issuers"], ["企业页", "issuer"], ["代币列表", "tokens"], ["代币详情", "token"]], "flow": ["home", "connect", "connect-wallet", "connect-verify", "connect-ok", "home-funder", "issuers", "issuer-funder", "fin-detail", "ops-detail", "tokens-issuer", "token-funder", "file-view"], "screens": [["home", "未登录 · 默认或主动退出后", "首页", "P1-首页", "public"], ["home-funder", "已连接 · 资金方（首页内容与公众相同）", "首页", "P1-首页", "funder"], ["home-limited", "已连接 · 未获得阅读范围（首页内容不变）", "首页", "P1-首页", "nomatch"], ["home-revert", "已连接 · 暂时无法确认可查看的内容（首页内容不变）", "首页", "P1-首页", "stale"], ["home-dec28", "验收样本 · 月内累计 · 截至 12 月 28 日", "首页", "P1-首页", null], ["home-dec29", "验收样本 · 月内累计 · 截至 12 月 29 日", "首页", "P1-首页", null], ["home-cutoffs", "验收样本 · 不同截至日 · 需求未更新、11 月读取失败", "首页", "P1-首页", null], ["home-request-restored", "验收样本 · 部分恢复 · 仅需求更新至 29 日", "首页", "P1-首页", null], ["home-dec-pending", "验收样本 · 跨月 · 12 月融资待确认整月", "首页", "P1-首页", null], ["home-dec-full", "验收样本 · 跨月 · 12 月整月已补齐", "首页", "P1-首页", null], ["home-jan01", "验收样本 · 新月 · 已收到 1 月 1 日累计", "首页", "P1-首页", null], ["home-dec-corrected", "验收样本 · 历史更正 · 12 月融资改为 2 笔", "首页", "P1-首页", null], ["home-empty", "空 · 尚无发行企业与代币", "首页", "P1-首页", null], ["home-partial", "数据不完整 · 缺初始单位价值与企业缺月", "首页", "P1-首页", null], ["home-stale", "不同批次 · 统计、代币价值、企业融资未更新", "首页", "P1-首页", null], ["home-recovered", "部分恢复 · 仅代币价值已更新", "首页", "P1-首页", null], ["home-months-same", "企业融资 · 两个月同批未更新", "首页", "P1-首页", null], ["home-months-split", "企业融资 · 两个月分批未更新", "首页", "P1-首页", null], ["home-mint-stale", "代币概要 · 成功铸造数量未更新", "首页", "P1-首页", null], ["home-mint-missing", "代币概要 · 数量无旧值，仅展示网络", "首页", "P1-首页", null], ["home-stat-fail", "无旧值 · 累计发行价值暂时无法取得", "首页", "P1-首页", null], ["home-fail", "无旧值 · 代币展示暂时无法取得", "首页", "P1-首页", null], ["home-fail-all", "无旧值 · 全部暂时无法取得", "首页", "P1-首页", null], ["connect", "第 1 步 · 连接钱包", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-wallet", "第 2 步 · 确认登录签名", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-verify", "第 3 步 · 验证签名", "公共框架 · 连接钱包", "P1-首页", null], ["connect-ok", "第 4 步 · 资格有效（不另给结论或范围标签）", "公共框架 · 连接钱包", "P1-首页", "funder"], ["verify-nomatch", "登录结果 · 未获得阅读范围（仅显示公开内容）", "公共框架 · 连接钱包", "P1-首页", "nomatch"], ["verify-unconfirmed", "登录结果 · 暂时无法确认可查看的内容（仅显示公开内容）", "公共框架 · 连接钱包", "P1-首页", "stale"], ["connect-cancel", "登录未完成 · 发起后取消或签名前关闭", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-refused", "连接失败 · 钱包拒绝连接", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-fail", "连接失败 · 无可用钱包", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-locked", "连接失败 · 钱包锁定", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-launch", "连接失败 · 无法唤起钱包", "公共框架 · 连接钱包", "P1-首页", "public"], ["sign-fail", "签名登录未完成 · 拒绝签名、验签失败或签名地址不一致", "公共框架 · 连接钱包", "P1-首页", "public"], ["sign-changed", "登录已中止（签名前钱包切换了地址或网络）", "公共框架 · 连接钱包", "P1-首页", null], ["wallet", "资格有效（不另给结论或范围标签）", "公共框架 · 登录钱包", "P1-首页", "funder"], ["wallet-nomatch", "未获得阅读范围 · 仅显示公开内容", "公共框架 · 登录钱包", "P1-首页", "nomatch"], ["wallet-stale", "暂时无法确认可查看的内容 · 仅显示公开内容", "公共框架 · 登录钱包", "P1-首页", "stale"], ["lang-menu", "下拉浮层展开（当前语言已选）", "公共框架 · 语言切换", "P1-首页", null], ["issuers", "默认（公众与已连接相同）", "发行企业列表", "P2-企业信息", null], ["issuers-missing", "企业甲 · 需求数无旧值", "发行企业列表", "P2-企业信息", null], ["issuers-empty", "空 · 尚无已披露的发行企业", "发行企业列表", "P2-企业信息", null], ["issuers-fail", "整表读取失败", "发行企业列表", "P2-企业信息", null], ["issuer", "默认 · 公众", "企业页", "P2-企业信息", "public"], ["issuer-funder", "已连接 · 可查看全部", "企业页", "P2-企业信息", "funder"], ["issuer-revert", "暂时无法确认可查看的内容 · 仅显示公开内容", "企业页", "P2-企业信息", "stale"], ["issuer-c", "企业丙 · 公开摘要", "企业页", "P2-企业信息", null], ["issuer-b", "企业乙 · 公开摘要", "企业页", "P2-企业信息", null], ["issuer-split", "经营 · 来源截至日不同", "企业页", "P2-企业信息", "funder"], ["issuer-split-public", "经营 · 来源截至日不同 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-stale", "融资未更新 · 付息前", "企业页", "P2-企业信息", "funder"], ["issuer-stale-public", "融资未更新 · 付息前 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-partial", "跨月 · 部分失败", "企业页", "P2-企业信息", "funder"], ["issuer-partial-public", "跨月 · 部分失败 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-repair", "跨月 · 本金已恢复", "企业页", "P2-企业信息", "funder"], ["issuer-repair-public", "跨月 · 本金已恢复 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-closed", "跨月 · 整月已确认", "企业页", "P2-企业信息", "funder"], ["issuer-closed-public", "跨月 · 整月已确认 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-fail", "整区读取失败 · 经营统计", "企业页", "P2-企业信息", "funder"], ["issuer-fail-public", "经营统计未取得 · 公开范围", "企业页", "P2-企业信息", "public"], ["issuer-empty", "空 · 企业暂无可读披露内容", "企业页", "P2-企业信息", null], ["issuer-missing", "企业不可读（不存在或未纳入披露）", "企业页", "P2-企业信息", null], ["issuer-nonissuer-funder", "从代币详情进入的实际融资企业 · 无发行记录 · 已连接", "企业页", "P2-企业信息", "funder"], ["issuer-nonissuer", "企业丁 · 资格变化后仅公开内容", "企业页", "P2-企业信息", "public"], ["fin-detail-split-public", "经营 · 来源截至日不同 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-split", "经营 · 来源截至日不同", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-split-public", "经营 · 来源截至日不同 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-split", "经营 · 来源截至日不同", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-stale-public", "融资未更新 · 付息前 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-stale", "融资未更新 · 付息前", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-stale-public", "融资未更新 · 付息前 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-stale", "融资未更新 · 付息前", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-partial-public", "跨月 · 部分失败 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-partial", "跨月 · 部分失败", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-partial-public", "跨月 · 部分失败 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-partial", "跨月 · 部分失败", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-repair-public", "跨月 · 本金已恢复 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-repair", "跨月 · 本金已恢复", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-repair-public", "跨月 · 本金已恢复 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-repair", "跨月 · 本金已恢复", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-closed-public", "跨月 · 整月已确认 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-closed", "跨月 · 整月已确认", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-closed-public", "跨月 · 整月已确认 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-closed", "跨月 · 整月已确认", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-d", "企业丁 · 实际融资企业", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-d-public", "企业丁 · 资格变化后仅公开计数", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail", "已连接 · 可查看全部", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-public", "公众 · 只含公开计数", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-revert", "阅读中暂时无法确认可查看的内容 · 受限项停止展示", "企业融资月度统计 · 全部明细", "P2-企业信息", "stale"], ["ops-detail", "已连接 · 可查看全部", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-public", "公众 · 只含客户数与供应商数", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["detail-fail", "明细读取失败", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["detail-fail-public", "明细读取失败", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["issuer-connect", "第 1 步 · 连接钱包", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-wallet", "第 2 步 · 确认登录签名", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-verify", "第 3 步 · 验证签名", "企业页 · 连接钱包", "P2-企业信息", null], ["issuer-connect-ok", "第 4 步 · 资格有效（不另给结论或范围标签）", "企业页 · 连接钱包", "P2-企业信息", "funder"], ["issuer-connect-cancel", "登录未完成 · 发起后取消或签名前关闭", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-refused", "连接失败 · 钱包拒绝连接", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-fail", "连接失败 · 无可用钱包", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-locked", "连接失败 · 钱包锁定", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-launch", "连接失败 · 无法唤起钱包", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-sign-fail", "签名登录未完成 · 拒绝签名、验签失败或签名地址不一致", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-wallet", "资格有效（不另给结论或范围标签）", "企业页 · 当前钱包", "P2-企业信息", "funder"], ["issuer-wallet-stale", "暂时无法确认可查看的内容 · 仅显示公开内容", "企业页 · 当前钱包", "P2-企业信息", "stale"], ["tokens", "默认 · 列表展示，全部代币（含已失效、已全部销毁），先显示 9 枚，滚动到底自动加载（公众与已连接相同）", "代币列表", "P3-代币详情", null], ["tokens-dd-issuer", "原发行企业下拉展开 · 单选，可输入搜索", "代币列表", "P3-代币详情", null], ["tokens-dd-net", "网络下拉展开 · 带网络图标", "代币列表", "P3-代币详情", null], ["tokens-dd-valid", "有效性下拉展开", "代币列表", "P3-代币详情", null], ["tokens-cards", "卡片展示 · 与列表切换，滚动到底自动加载", "代币列表", "P3-代币详情", null], ["tokens-more", "滚动加载 · 已全部加载", "代币列表", "P3-代币详情", null], ["tokens-more-fail", "滚动加载 · 下一批加载失败（可重新加载）", "代币列表", "P3-代币详情", null], ["tokens-issuer", "按原发行企业筛选 · 企业甲（从企业页进入）", "代币列表", "P3-代币详情", null], ["tokens-empty", "空 · 当前筛选条件下没有代币", "代币列表", "P3-代币详情", null], ["tokens-fail", "读取失败（代表性异常）", "代币列表", "P3-代币详情", null], ["tokens-partial", "单项暂时无法取得：未销毁数量、有效性；单位价值缺失不展示代币价值", "代币列表", "P3-代币详情", null], ["token", "默认 · 公众", "代币详情", "P3-代币详情", "public"], ["token-funder", "已连接 · 可查看全部", "代币详情", "P3-代币详情", "funder"], ["token-revert", "暂时无法确认可查看的内容 · 仅显示公开内容", "代币详情", "P3-代币详情", "stale"], ["token-fail", "读取失败：当前持有、质押记录暂时无法取得；单位价值未更新（代表性异常）", "代币详情", "P3-代币详情", "funder"], ["token-burned", "已全部销毁 · 无持有、质押与业务资料，分区按已有数据出现", "代币详情", "P3-代币详情", "funder"], ["token-missing", "代币不可读（不存在或未纳入披露）", "代币详情", "P3-代币详情", null], ["file-view-bl", "底层资产业务文件 · 提单原文预览 · 可下载原件", "代币详情 · 文件预览与下载", "P3-代币详情", "funder"], ["token-connect", "第 1 步 · 连接钱包", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-wallet", "第 2 步 · 确认登录签名", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-verify", "第 3 步 · 验证签名", "代币详情 · 连接钱包", "P3-代币详情", null], ["token-connect-ok", "第 4 步 · 资格有效（不另给结论或范围标签）", "代币详情 · 连接钱包", "P3-代币详情", "funder"], ["token-connect-cancel", "登录未完成 · 发起后取消或签名前关闭", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-refused", "连接失败 · 钱包拒绝连接", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-fail", "连接失败 · 无可用钱包", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-locked", "连接失败 · 钱包锁定", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-launch", "连接失败 · 无法唤起钱包", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-sign-fail", "签名登录未完成 · 拒绝签名、验签失败或签名地址不一致", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-wallet", "资格有效（不另给结论或范围标签）", "代币详情 · 当前钱包", "P3-代币详情", "funder"], ["token-wallet-stale", "暂时无法确认可查看的内容 · 仅显示公开内容", "代币详情 · 当前钱包", "P3-代币详情", "stale"], ["file-view", "预览原文 · 可下载原件", "公共框架 · 文件预览与下载", "P3-代币详情", "funder"], ["file-fail", "原文读取失败 · 代表性异常", "公共框架 · 文件预览与下载", "P3-代币详情", "funder"], ["file-locked", "公众经旧链接或旧下载链接进入 · 权限不足", "公共框架 · 文件预览与下载", "P3-代币详情", null], ["file-revoked", "预览中资格无法确认 · 停止并回到公开内容", "公共框架 · 文件预览与下载", "P3-代币详情", "stale"]]};</script>
+<script>window.DISC_ROUTES={"home": "../P1-首页/首页.html", "zh/home": "../P1-首页/首页.html", "home-funder": "../P1-首页/首页.html", "zh/home-funder": "../P1-首页/首页.html", "home-limited": "../P1-首页/首页.html", "zh/home-limited": "../P1-首页/首页.html", "home-revert": "../P1-首页/首页.html", "zh/home-revert": "../P1-首页/首页.html", "home-dec28": "../P1-首页/首页.html", "zh/home-dec28": "../P1-首页/首页.html", "home-dec29": "../P1-首页/首页.html", "zh/home-dec29": "../P1-首页/首页.html", "home-cutoffs": "../P1-首页/首页.html", "zh/home-cutoffs": "../P1-首页/首页.html", "home-request-restored": "../P1-首页/首页.html", "zh/home-request-restored": "../P1-首页/首页.html", "home-dec-pending": "../P1-首页/首页.html", "zh/home-dec-pending": "../P1-首页/首页.html", "home-dec-full": "../P1-首页/首页.html", "zh/home-dec-full": "../P1-首页/首页.html", "home-jan01": "../P1-首页/首页.html", "zh/home-jan01": "../P1-首页/首页.html", "home-dec-corrected": "../P1-首页/首页.html", "zh/home-dec-corrected": "../P1-首页/首页.html", "home-empty": "../P1-首页/首页.html", "zh/home-empty": "../P1-首页/首页.html", "home-partial": "../P1-首页/首页.html", "zh/home-partial": "../P1-首页/首页.html", "home-stale": "../P1-首页/首页.html", "zh/home-stale": "../P1-首页/首页.html", "home-recovered": "../P1-首页/首页.html", "zh/home-recovered": "../P1-首页/首页.html", "home-months-same": "../P1-首页/首页.html", "zh/home-months-same": "../P1-首页/首页.html", "home-months-split": "../P1-首页/首页.html", "zh/home-months-split": "../P1-首页/首页.html", "home-mint-stale": "../P1-首页/首页.html", "zh/home-mint-stale": "../P1-首页/首页.html", "home-mint-missing": "../P1-首页/首页.html", "zh/home-mint-missing": "../P1-首页/首页.html", "home-stat-fail": "../P1-首页/首页.html", "zh/home-stat-fail": "../P1-首页/首页.html", "home-fail": "../P1-首页/首页.html", "zh/home-fail": "../P1-首页/首页.html", "home-issuers-fail": "../P1-首页/首页.html", "zh/home-issuers-fail": "../P1-首页/首页.html", "home-stats-fail": "../P1-首页/首页.html", "zh/home-stats-fail": "../P1-首页/首页.html", "home-lists-fail": "../P1-首页/首页.html", "zh/home-lists-fail": "../P1-首页/首页.html", "home-stats-tokens-fail": "../P1-首页/首页.html", "zh/home-stats-tokens-fail": "../P1-首页/首页.html", "home-stats-issuers-fail": "../P1-首页/首页.html", "zh/home-stats-issuers-fail": "../P1-首页/首页.html", "home-fail-all": "../P1-首页/首页.html", "zh/home-fail-all": "../P1-首页/首页.html", "connect": "../P1-首页/首页.html", "zh/connect": "../P1-首页/首页.html", "connect-wallet": "../P1-首页/首页.html", "zh/connect-wallet": "../P1-首页/首页.html", "connect-verify": "../P1-首页/首页.html", "zh/connect-verify": "../P1-首页/首页.html", "connect-ok": "../P1-首页/首页.html", "zh/connect-ok": "../P1-首页/首页.html", "verify-nomatch": "../P1-首页/首页.html", "zh/verify-nomatch": "../P1-首页/首页.html", "verify-unconfirmed": "../P1-首页/首页.html", "zh/verify-unconfirmed": "../P1-首页/首页.html", "connect-cancel": "../P1-首页/首页.html", "zh/connect-cancel": "../P1-首页/首页.html", "connect-refused": "../P1-首页/首页.html", "zh/connect-refused": "../P1-首页/首页.html", "connect-fail": "../P1-首页/首页.html", "zh/connect-fail": "../P1-首页/首页.html", "connect-locked": "../P1-首页/首页.html", "zh/connect-locked": "../P1-首页/首页.html", "connect-launch": "../P1-首页/首页.html", "zh/connect-launch": "../P1-首页/首页.html", "sign-fail": "../P1-首页/首页.html", "zh/sign-fail": "../P1-首页/首页.html", "sign-changed": "../P1-首页/首页.html", "zh/sign-changed": "../P1-首页/首页.html", "wallet": "../P1-首页/首页.html", "zh/wallet": "../P1-首页/首页.html", "wallet-nomatch": "../P1-首页/首页.html", "zh/wallet-nomatch": "../P1-首页/首页.html", "wallet-stale": "../P1-首页/首页.html", "zh/wallet-stale": "../P1-首页/首页.html", "lang-menu": "../P1-首页/首页.html", "zh/lang-menu": "../P1-首页/首页.html", "tokens": "../P3-代币详情/代币详情.html", "zh/tokens": "../P3-代币详情/代币详情.html", "tokens-dd-issuer": "../P3-代币详情/代币详情.html", "zh/tokens-dd-issuer": "../P3-代币详情/代币详情.html", "tokens-dd-net": "../P3-代币详情/代币详情.html", "zh/tokens-dd-net": "../P3-代币详情/代币详情.html", "tokens-dd-valid": "../P3-代币详情/代币详情.html", "zh/tokens-dd-valid": "../P3-代币详情/代币详情.html", "tokens-cards": "../P3-代币详情/代币详情.html", "zh/tokens-cards": "../P3-代币详情/代币详情.html", "tokens-more": "../P3-代币详情/代币详情.html", "zh/tokens-more": "../P3-代币详情/代币详情.html", "tokens-more-fail": "../P3-代币详情/代币详情.html", "zh/tokens-more-fail": "../P3-代币详情/代币详情.html", "tokens-issuer": "../P3-代币详情/代币详情.html", "zh/tokens-issuer": "../P3-代币详情/代币详情.html", "tokens-empty": "../P3-代币详情/代币详情.html", "zh/tokens-empty": "../P3-代币详情/代币详情.html", "tokens-fail": "../P3-代币详情/代币详情.html", "zh/tokens-fail": "../P3-代币详情/代币详情.html", "tokens-partial": "../P3-代币详情/代币详情.html", "zh/tokens-partial": "../P3-代币详情/代币详情.html", "token": "../P3-代币详情/代币详情.html", "zh/token": "../P3-代币详情/代币详情.html", "token-funder": "../P3-代币详情/代币详情.html", "zh/token-funder": "../P3-代币详情/代币详情.html", "token-revert": "../P3-代币详情/代币详情.html", "zh/token-revert": "../P3-代币详情/代币详情.html", "token-fail": "../P3-代币详情/代币详情.html", "zh/token-fail": "../P3-代币详情/代币详情.html", "token-burned": "../P3-代币详情/代币详情.html", "zh/token-burned": "../P3-代币详情/代币详情.html", "token-missing": "../P3-代币详情/代币详情.html", "zh/token-missing": "../P3-代币详情/代币详情.html", "file-view-bl": "../P3-代币详情/代币详情.html", "zh/file-view-bl": "../P3-代币详情/代币详情.html", "token-connect": "../P3-代币详情/代币详情.html", "zh/token-connect": "../P3-代币详情/代币详情.html", "token-connect-wallet": "../P3-代币详情/代币详情.html", "zh/token-connect-wallet": "../P3-代币详情/代币详情.html", "token-connect-verify": "../P3-代币详情/代币详情.html", "zh/token-connect-verify": "../P3-代币详情/代币详情.html", "token-connect-ok": "../P3-代币详情/代币详情.html", "zh/token-connect-ok": "../P3-代币详情/代币详情.html", "token-connect-cancel": "../P3-代币详情/代币详情.html", "zh/token-connect-cancel": "../P3-代币详情/代币详情.html", "token-connect-refused": "../P3-代币详情/代币详情.html", "zh/token-connect-refused": "../P3-代币详情/代币详情.html", "token-connect-fail": "../P3-代币详情/代币详情.html", "zh/token-connect-fail": "../P3-代币详情/代币详情.html", "token-connect-locked": "../P3-代币详情/代币详情.html", "zh/token-connect-locked": "../P3-代币详情/代币详情.html", "token-connect-launch": "../P3-代币详情/代币详情.html", "zh/token-connect-launch": "../P3-代币详情/代币详情.html", "token-sign-fail": "../P3-代币详情/代币详情.html", "zh/token-sign-fail": "../P3-代币详情/代币详情.html", "token-wallet": "../P3-代币详情/代币详情.html", "zh/token-wallet": "../P3-代币详情/代币详情.html", "token-wallet-stale": "../P3-代币详情/代币详情.html", "zh/token-wallet-stale": "../P3-代币详情/代币详情.html", "file-view": "../P3-代币详情/代币详情.html", "zh/file-view": "../P3-代币详情/代币详情.html", "file-fail": "../P3-代币详情/代币详情.html", "zh/file-fail": "../P3-代币详情/代币详情.html", "file-locked": "../P3-代币详情/代币详情.html", "zh/file-locked": "../P3-代币详情/代币详情.html", "file-revoked": "../P3-代币详情/代币详情.html", "zh/file-revoked": "../P3-代币详情/代币详情.html"};
+window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities": [["public", "公众 · 未连接钱包", "公众"], ["funder", "资金方 · 可查看全部", "资金方"], ["nomatch", "已连接 · 未获得阅读范围", "未获范围"], ["stale", "已连接 · 暂时无法确认可查看的内容", "无法确认"]], "variants": {"home": {"public": "home", "funder": "home-funder", "nomatch": "home-limited", "stale": "home-revert"}, "issuer": {"public": "issuer", "funder": "issuer-funder", "stale": "issuer-revert"}, "fin-detail": {"public": "fin-detail-public", "funder": "fin-detail", "stale": "fin-detail-revert"}, "ops-detail": {"public": "ops-detail-public", "funder": "ops-detail"}, "issuer-nonissuer": {"public": "issuer-nonissuer", "funder": "issuer-nonissuer-funder"}, "fin-detail-d": {"public": "fin-detail-d-public", "funder": "fin-detail-d"}, "issuer-split": {"public": "issuer-split-public", "funder": "issuer-split"}, "fin-detail-split": {"public": "fin-detail-split-public", "funder": "fin-detail-split"}, "ops-detail-split": {"public": "ops-detail-split-public", "funder": "ops-detail-split"}, "issuer-fail": {"public": "issuer-fail-public", "funder": "issuer-fail"}, "detail-fail": {"public": "detail-fail-public", "funder": "detail-fail"}, "issuer-stale": {"public": "issuer-stale-public", "funder": "issuer-stale"}, "fin-detail-stale": {"public": "fin-detail-stale-public", "funder": "fin-detail-stale"}, "ops-detail-stale": {"public": "ops-detail-stale-public", "funder": "ops-detail-stale"}, "issuer-partial": {"public": "issuer-partial-public", "funder": "issuer-partial"}, "fin-detail-partial": {"public": "fin-detail-partial-public", "funder": "fin-detail-partial"}, "ops-detail-partial": {"public": "ops-detail-partial-public", "funder": "ops-detail-partial"}, "issuer-repair": {"public": "issuer-repair-public", "funder": "issuer-repair"}, "fin-detail-repair": {"public": "fin-detail-repair-public", "funder": "fin-detail-repair"}, "ops-detail-repair": {"public": "ops-detail-repair-public", "funder": "ops-detail-repair"}, "issuer-closed": {"public": "issuer-closed-public", "funder": "issuer-closed"}, "fin-detail-closed": {"public": "fin-detail-closed-public", "funder": "fin-detail-closed"}, "ops-detail-closed": {"public": "ops-detail-closed-public", "funder": "ops-detail-closed"}, "token": {"public": "token", "funder": "token-funder", "stale": "token-revert"}}, "panels": {"P1-首页": {"funder": "wallet", "nomatch": "wallet-nomatch", "stale": "wallet-stale"}, "P2-企业信息": {"funder": "issuer-wallet", "stale": "issuer-wallet-stale"}, "P3-代币详情": {"funder": "token-wallet", "stale": "token-wallet-stale"}}, "pages": [["首页", "home"], ["发行企业", "issuers"], ["企业页", "issuer"], ["代币列表", "tokens"], ["代币详情", "token"]], "flow": ["home", "connect", "connect-wallet", "connect-verify", "connect-ok", "home-funder", "issuers", "issuer-funder", "fin-detail", "ops-detail", "tokens-issuer", "token-funder", "file-view"], "screens": [["home", "未登录 · 默认或主动退出后", "首页", "P1-首页", "public"], ["home-funder", "已连接 · 资金方（首页内容与公众相同）", "首页", "P1-首页", "funder"], ["home-limited", "已连接 · 未获得阅读范围（首页内容不变）", "首页", "P1-首页", "nomatch"], ["home-revert", "已连接 · 暂时无法确认可查看的内容（首页内容不变）", "首页", "P1-首页", "stale"], ["home-dec28", "验收样本 · 月内累计 · 截至 12 月 28 日", "首页", "P1-首页", null], ["home-dec29", "验收样本 · 月内累计 · 截至 12 月 29 日", "首页", "P1-首页", null], ["home-cutoffs", "验收样本 · 不同截至日 · 需求未更新、11 月读取失败", "首页", "P1-首页", null], ["home-request-restored", "验收样本 · 部分恢复 · 仅需求更新至 29 日", "首页", "P1-首页", null], ["home-dec-pending", "验收样本 · 跨月 · 12 月融资待确认整月", "首页", "P1-首页", null], ["home-dec-full", "验收样本 · 跨月 · 12 月整月已补齐", "首页", "P1-首页", null], ["home-jan01", "验收样本 · 新月 · 已收到 1 月 1 日累计", "首页", "P1-首页", null], ["home-dec-corrected", "验收样本 · 历史更正 · 12 月融资改为 2 笔", "首页", "P1-首页", null], ["home-empty", "空 · 尚无发行企业与代币", "首页", "P1-首页", null], ["home-partial", "数据不完整 · 缺初始单位价值与企业缺月", "首页", "P1-首页", null], ["home-stale", "不同批次 · 统计、代币价值、企业融资未更新", "首页", "P1-首页", null], ["home-recovered", "部分恢复 · 仅代币价值已更新", "首页", "P1-首页", null], ["home-months-same", "企业融资 · 两个月同批未更新", "首页", "P1-首页", null], ["home-months-split", "企业融资 · 两个月分批未更新", "首页", "P1-首页", null], ["home-mint-stale", "代币概要 · 成功铸造数量未更新", "首页", "P1-首页", null], ["home-mint-missing", "代币概要 · 数量无旧值，仅展示网络", "首页", "P1-首页", null], ["home-stat-fail", "无旧值 · 累计发行价值暂时无法取得", "首页", "P1-首页", null], ["home-fail", "无旧值 · 代币展示暂时无法取得", "首页", "P1-首页", null], ["home-issuers-fail", "无旧值 · 发行企业暂时无法取得", "首页", "P1-首页", null], ["home-stats-fail", "无旧值 · 平台统计暂时无法取得", "首页", "P1-首页", null], ["home-lists-fail", "无旧值 · 发行企业、代币展示暂时无法取得", "首页", "P1-首页", null], ["home-stats-tokens-fail", "无旧值 · 平台统计、代币展示暂时无法取得", "首页", "P1-首页", null], ["home-stats-issuers-fail", "无旧值 · 平台统计、发行企业暂时无法取得", "首页", "P1-首页", null], ["home-fail-all", "无旧值 · 全部暂时无法取得", "首页", "P1-首页", null], ["connect", "第 1 步 · 连接钱包", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-wallet", "第 2 步 · 确认登录签名", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-verify", "第 3 步 · 验证签名", "公共框架 · 连接钱包", "P1-首页", null], ["connect-ok", "第 4 步 · 资格有效（不另给结论或范围标签）", "公共框架 · 连接钱包", "P1-首页", "funder"], ["verify-nomatch", "登录结果 · 未获得阅读范围（仅显示公开内容）", "公共框架 · 连接钱包", "P1-首页", "nomatch"], ["verify-unconfirmed", "登录结果 · 暂时无法确认可查看的内容（仅显示公开内容）", "公共框架 · 连接钱包", "P1-首页", "stale"], ["connect-cancel", "登录未完成 · 发起后取消或签名前关闭", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-refused", "连接失败 · 钱包拒绝连接", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-fail", "连接失败 · 无可用钱包", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-locked", "连接失败 · 钱包锁定", "公共框架 · 连接钱包", "P1-首页", "public"], ["connect-launch", "连接失败 · 无法唤起钱包", "公共框架 · 连接钱包", "P1-首页", "public"], ["sign-fail", "签名登录未完成 · 拒绝签名、验签失败或签名地址不一致", "公共框架 · 连接钱包", "P1-首页", "public"], ["sign-changed", "登录已中止（签名前钱包切换了地址或网络）", "公共框架 · 连接钱包", "P1-首页", null], ["wallet", "资格有效（不另给结论或范围标签）", "公共框架 · 登录钱包", "P1-首页", "funder"], ["wallet-nomatch", "未获得阅读范围 · 仅显示公开内容", "公共框架 · 登录钱包", "P1-首页", "nomatch"], ["wallet-stale", "暂时无法确认可查看的内容 · 仅显示公开内容", "公共框架 · 登录钱包", "P1-首页", "stale"], ["lang-menu", "下拉浮层展开（当前语言已选）", "公共框架 · 语言切换", "P1-首页", null], ["issuers", "默认（公众与已连接相同）", "发行企业列表", "P2-企业信息", null], ["issuers-missing", "企业甲 · 需求数无旧值", "发行企业列表", "P2-企业信息", null], ["issuers-empty", "空 · 尚无已披露的发行企业", "发行企业列表", "P2-企业信息", null], ["issuers-fail", "整表读取失败", "发行企业列表", "P2-企业信息", null], ["issuer", "默认 · 公众", "企业页", "P2-企业信息", "public"], ["issuer-funder", "已连接 · 可查看全部", "企业页", "P2-企业信息", "funder"], ["issuer-revert", "暂时无法确认可查看的内容 · 仅显示公开内容", "企业页", "P2-企业信息", "stale"], ["issuer-c", "企业丙 · 公开摘要", "企业页", "P2-企业信息", null], ["issuer-b", "企业乙 · 公开摘要", "企业页", "P2-企业信息", null], ["issuer-split", "经营 · 来源截至日不同", "企业页", "P2-企业信息", "funder"], ["issuer-split-public", "经营 · 来源截至日不同 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-stale", "融资未更新 · 付息前", "企业页", "P2-企业信息", "funder"], ["issuer-stale-public", "融资未更新 · 付息前 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-partial", "跨月 · 部分失败", "企业页", "P2-企业信息", "funder"], ["issuer-partial-public", "跨月 · 部分失败 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-repair", "跨月 · 本金已恢复", "企业页", "P2-企业信息", "funder"], ["issuer-repair-public", "跨月 · 本金已恢复 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-closed", "跨月 · 整月已确认", "企业页", "P2-企业信息", "funder"], ["issuer-closed-public", "跨月 · 整月已确认 · 资格变化", "企业页", "P2-企业信息", "public"], ["issuer-fail", "整区读取失败 · 经营统计", "企业页", "P2-企业信息", "funder"], ["issuer-fail-public", "经营统计未取得 · 公开范围", "企业页", "P2-企业信息", "public"], ["issuer-empty", "空 · 企业暂无可读披露内容", "企业页", "P2-企业信息", null], ["issuer-missing", "企业不可读（不存在或未纳入披露）", "企业页", "P2-企业信息", null], ["issuer-nonissuer-funder", "从代币详情进入的实际融资企业 · 无发行记录 · 已连接", "企业页", "P2-企业信息", "funder"], ["issuer-nonissuer", "企业丁 · 资格变化后仅公开内容", "企业页", "P2-企业信息", "public"], ["fin-detail-split-public", "经营 · 来源截至日不同 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-split", "经营 · 来源截至日不同", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-split-public", "经营 · 来源截至日不同 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-split", "经营 · 来源截至日不同", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-stale-public", "融资未更新 · 付息前 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-stale", "融资未更新 · 付息前", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-stale-public", "融资未更新 · 付息前 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-stale", "融资未更新 · 付息前", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-partial-public", "跨月 · 部分失败 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-partial", "跨月 · 部分失败", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-partial-public", "跨月 · 部分失败 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-partial", "跨月 · 部分失败", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-repair-public", "跨月 · 本金已恢复 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-repair", "跨月 · 本金已恢复", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-repair-public", "跨月 · 本金已恢复 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-repair", "跨月 · 本金已恢复", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-closed-public", "跨月 · 整月已确认 · 资格变化", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-closed", "跨月 · 整月已确认", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-closed-public", "跨月 · 整月已确认 · 资格变化", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["ops-detail-closed", "跨月 · 整月已确认", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-d", "企业丁 · 实际融资企业", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-d-public", "企业丁 · 资格变化后仅公开计数", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail", "已连接 · 可查看全部", "企业融资月度统计 · 全部明细", "P2-企业信息", "funder"], ["fin-detail-public", "公众 · 只含公开计数", "企业融资月度统计 · 全部明细", "P2-企业信息", "public"], ["fin-detail-revert", "阅读中暂时无法确认可查看的内容 · 受限项停止展示", "企业融资月度统计 · 全部明细", "P2-企业信息", "stale"], ["ops-detail", "已连接 · 可查看全部", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["ops-detail-public", "公众 · 只含客户数与供应商数", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["detail-fail", "明细读取失败", "企业经营月度统计 · 全部明细", "P2-企业信息", "funder"], ["detail-fail-public", "明细读取失败", "企业经营月度统计 · 全部明细", "P2-企业信息", "public"], ["issuer-connect", "第 1 步 · 连接钱包", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-wallet", "第 2 步 · 确认登录签名", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-verify", "第 3 步 · 验证签名", "企业页 · 连接钱包", "P2-企业信息", null], ["issuer-connect-ok", "第 4 步 · 资格有效（不另给结论或范围标签）", "企业页 · 连接钱包", "P2-企业信息", "funder"], ["issuer-connect-cancel", "登录未完成 · 发起后取消或签名前关闭", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-refused", "连接失败 · 钱包拒绝连接", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-fail", "连接失败 · 无可用钱包", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-locked", "连接失败 · 钱包锁定", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-connect-launch", "连接失败 · 无法唤起钱包", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-sign-fail", "签名登录未完成 · 拒绝签名、验签失败或签名地址不一致", "企业页 · 连接钱包", "P2-企业信息", "public"], ["issuer-wallet", "资格有效（不另给结论或范围标签）", "企业页 · 当前钱包", "P2-企业信息", "funder"], ["issuer-wallet-stale", "暂时无法确认可查看的内容 · 仅显示公开内容", "企业页 · 当前钱包", "P2-企业信息", "stale"], ["tokens", "默认 · 列表展示，全部代币（含已失效、已全部销毁），先显示 9 枚，滚动到底自动加载（公众与已连接相同）", "代币列表", "P3-代币详情", null], ["tokens-dd-issuer", "原发行企业下拉展开 · 单选，可输入搜索", "代币列表", "P3-代币详情", null], ["tokens-dd-net", "网络下拉展开 · 带网络图标", "代币列表", "P3-代币详情", null], ["tokens-dd-valid", "有效性下拉展开", "代币列表", "P3-代币详情", null], ["tokens-cards", "卡片展示 · 与列表切换，滚动到底自动加载", "代币列表", "P3-代币详情", null], ["tokens-more", "滚动加载 · 已全部加载", "代币列表", "P3-代币详情", null], ["tokens-more-fail", "滚动加载 · 下一批加载失败（可重新加载）", "代币列表", "P3-代币详情", null], ["tokens-issuer", "按原发行企业筛选 · 企业甲（从企业页进入）", "代币列表", "P3-代币详情", null], ["tokens-empty", "空 · 当前筛选条件下没有代币", "代币列表", "P3-代币详情", null], ["tokens-fail", "读取失败（代表性异常）", "代币列表", "P3-代币详情", null], ["tokens-partial", "单项暂时无法取得：未销毁数量、有效性；单位价值缺失不展示代币价值", "代币列表", "P3-代币详情", null], ["token", "默认 · 公众", "代币详情", "P3-代币详情", "public"], ["token-funder", "已连接 · 可查看全部", "代币详情", "P3-代币详情", "funder"], ["token-revert", "暂时无法确认可查看的内容 · 仅显示公开内容", "代币详情", "P3-代币详情", "stale"], ["token-fail", "读取失败：当前持有、质押记录暂时无法取得；单位价值未更新（代表性异常）", "代币详情", "P3-代币详情", "funder"], ["token-burned", "已全部销毁 · 无持有、质押与业务资料，分区按已有数据出现", "代币详情", "P3-代币详情", "funder"], ["token-missing", "代币不可读（不存在或未纳入披露）", "代币详情", "P3-代币详情", null], ["file-view-bl", "底层资产业务文件 · 提单原文预览 · 可下载原件", "代币详情 · 文件预览与下载", "P3-代币详情", "funder"], ["token-connect", "第 1 步 · 连接钱包", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-wallet", "第 2 步 · 确认登录签名", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-verify", "第 3 步 · 验证签名", "代币详情 · 连接钱包", "P3-代币详情", null], ["token-connect-ok", "第 4 步 · 资格有效（不另给结论或范围标签）", "代币详情 · 连接钱包", "P3-代币详情", "funder"], ["token-connect-cancel", "登录未完成 · 发起后取消或签名前关闭", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-refused", "连接失败 · 钱包拒绝连接", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-fail", "连接失败 · 无可用钱包", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-locked", "连接失败 · 钱包锁定", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-connect-launch", "连接失败 · 无法唤起钱包", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-sign-fail", "签名登录未完成 · 拒绝签名、验签失败或签名地址不一致", "代币详情 · 连接钱包", "P3-代币详情", "public"], ["token-wallet", "资格有效（不另给结论或范围标签）", "代币详情 · 当前钱包", "P3-代币详情", "funder"], ["token-wallet-stale", "暂时无法确认可查看的内容 · 仅显示公开内容", "代币详情 · 当前钱包", "P3-代币详情", "stale"], ["file-view", "预览原文 · 可下载原件", "公共框架 · 文件预览与下载", "P3-代币详情", "funder"], ["file-fail", "原文读取失败 · 代表性异常", "公共框架 · 文件预览与下载", "P3-代币详情", "funder"], ["file-locked", "公众经旧链接或旧下载链接进入 · 权限不足", "公共框架 · 文件预览与下载", "P3-代币详情", null], ["file-revoked", "预览中资格无法确认 · 停止并回到公开内容", "公共框架 · 文件预览与下载", "P3-代币详情", "stale"]]};</script>
 <script>
 /* 信息披露端 · 三个页面模块共用交互（WS-758 起）。画面切换由 disclosure.js 负责，本文件只补：
  * - 页头钱包按钮：画面写了 data-wallet-panel 时打开该面板画面；未连接时打开连接弹窗（data-connect，默认 connect）。
@@ -1720,6 +1735,17 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
   function pageKey(id) { id = base(id); return VAR_OF[id] || GROUP_KEY[(META[id] || {}).group] || id; }
   var qs = new URLSearchParams(location.search);
   var who = WHO_NAME[qs.get('who')] ? qs.get('who') : null;
+  // 拆分文件间后退时沿用本标签页最后一次选择，普通新开链接仍以链接参数为准。
+  var sessionKey = 'disc-demo-who';
+  function restoreWho() {
+    try {
+      var w = sessionStorage.getItem(sessionKey);
+      if (WHO_NAME[w]) who = w;
+    } catch (e) { /* 本地文件可能不支持存储 */ }
+  }
+  var navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation && navigation.type === 'back_forward') restoreWho();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) restoreWho(); }, true);
   var keepCat = qs.get('cat') === '1';
   var panelReturn = null;   // [面板画面, 关闭后回到的画面]
   var activeOverlay = null, overlayOpener = null, lastControl = null;
@@ -1727,6 +1753,7 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
   function setWho(w) {
     if (!WHO_NAME[w]) return;
     who = w;
+    try { sessionStorage.setItem(sessionKey, w); } catch (e) { /* 当前文档仍可切换 */ }
     var u = new URL(location.href); u.searchParams.set('who', w); u.searchParams.delete('cat');
     if (u.href !== location.href) history.replaceState(history.state, '', u.href);
   }
@@ -1737,6 +1764,19 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     var v = D.variants[k][who] || D.variants[k].public || base(id);
     return id.indexOf('zh/') === 0 ? 'zh/' + v : v;
   }
+  window.discScreenFor = function (s) {
+    var id = s.dataset.screen, key = base(id), role = whoOf(id);
+    var prefix = id === key ? '' : 'zh/';
+    if (s.querySelector('.viewer') && role === 'funder' && who !== 'funder') {
+      return prefix + (who === 'stale' ? 'file-revoked' : 'file-locked');
+    }
+    if (!who || !role || role === who || s.hasAttribute('data-public')) return id;
+    if (VAR_OF[key]) return resolve(id);
+    if (role === 'public') return id;
+    if (s.querySelector('.viewer')) return prefix + 'file-locked';
+    var page = s.dataset.bg || prefix + pageKey(key);
+    return resolve(page);
+  };
   function isModal(s) { return !!(s && s.dataset.bg && !s.hasAttribute('data-lang-open')); }
   /* 本页没有该画面时（如企业页未连接时的“连接钱包”默认弹窗在首页），按构建写入的 DISC_ROUTES 跳到对应页面，并带上当前身份。 */
   function hrefOf(id, cat) {
@@ -1750,13 +1790,18 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
   }
   /* 弹层关闭或其中的链接：以目标画面的身份为准；从“与身份无关的画面”打开的当前钱包面板，关闭后回到原画面 */
   function leave(s, id) {
-    if (s.dataset.nav === 'home' && s.querySelector('.wpop') && id === s.dataset.close) keepY = window.scrollY;
+    if (s.querySelector('.wpop') && id === s.dataset.close) keepY = window.scrollY;
     if (panelReturn && panelReturn[0] === s.dataset.screen && base(id) === base(s.dataset.close || '')) { var r = panelReturn[1]; panelReturn = null; return r; }
+    if (base(s.dataset.screen) === 'file-locked') return resolve(id);
     if (isModal(s)) adopt(id);
     return id;
   }
   function walletTarget(s) {
-    if (s.dataset.wallet) return s.dataset.walletPanel || 'wallet';
+    if (s.dataset.wallet) {
+      var panel = inLang(s.dataset.walletPanel || 'wallet');
+      if (!s.dataset.bg) panelReturn = [panel, s.dataset.screen];
+      return panel;
+    }
     if (who && who !== 'public') {
       var m = (META[base(s.dataset.screen)] || {}).mod, p = (D.panels[m] || {})[who] || (D.panels['P1-首页'] || {})[who];
       if (p) { p = inLang(p); panelReturn = [p, s.dataset.screen]; return p; }
@@ -1781,7 +1826,7 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     var target = inLang(id, want);
     if (target !== id && document.querySelector('.screen[data-screen="' + target + '"]')) history.replaceState(null, '', '#/' + target);
   })();
-  var keepY = null;
+  var keepY = null, retryFocus = null;
   function menu() { return document.getElementById('lang-menu'); }
   function setMenu(open) {
     var m = menu(), b = document.querySelector('[data-lang-btn]'); if (!m || !b) return;
@@ -1799,6 +1844,8 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
       var target = s.hasAttribute('data-lang-open') && s.dataset.close ? s.dataset.close : s.dataset.screen;
       setMenu(false);
       keepY = window.scrollY;
+      if (panelReturn) panelReturn = panelReturn.map(function (id) { return inLang(id, to.dataset.langTo); });
+      if (history.state && history.state.fromHome) fromHome = history.state.fromHome;
       save(to.dataset.langTo);
       go(inLang(target, to.dataset.langTo));
       return;
@@ -1809,8 +1856,8 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     }
     if (menu() && !menu().hidden && !e.target.closest('[data-lang-wrap]') && !e.target.closest('#catalogue')) { closeMenu(); return; }
     if (e.target.closest('[data-wallet-btn]')) {
-      if (s.dataset.nav === 'home' && s.querySelector('.wpop')) return go(leave(s, s.dataset.close));
-      if (s.dataset.nav === 'home' && !s.dataset.bg && who !== 'public') keepY = window.scrollY;
+      if (s.querySelector('.wpop')) return go(leave(s, s.dataset.close));
+      if (!s.dataset.bg && who !== 'public') keepY = window.scrollY;
       go(inLang(walletTarget(s)));
       return;
     }
@@ -1833,22 +1880,85 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     if (e.key === 'Escape' && menu() && !menu().hidden) { closeMenu(); var b = document.querySelector('[data-lang-btn]'); if (b) b.focus(); return; }
     if (e.key === 'Escape' && s && s.dataset.close && s.querySelector('.scrim,.wpop,.viewer,.login-notice')) go(leave(s, s.dataset.close));
   });
+  // 评审稿只有部分对象有独立详情。示例不齐时只能显式选择打开另一份样例。
+  function sampleOnly(link, name, sample) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = link.className + ' sample-only';
+    if (link.hasAttribute('aria-label')) button.setAttribute('aria-label', link.getAttribute('aria-label'));
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.append(...link.childNodes);
+    link.replaceWith(button);
+    button.onclick = function () {
+      var zh = lang() === 'zh', dialog = document.createElement('dialog');
+      dialog.className = 'sample-choice';
+      dialog.setAttribute('aria-label', name);
+      var title = document.createElement('h2'), text = document.createElement('p');
+      var back = document.createElement('button'), open = document.createElement('a');
+      title.textContent = name;
+      text.textContent = zh ? '原型中没有该对象的独立画面。' : 'This prototype has no separate screen for this item.';
+      back.type = 'button'; back.className = 'pill'; back.textContent = zh ? '返回' : 'Back';
+      open.className = 'pill solid';
+      open.textContent = zh ? '查看代币 A 示例' : 'View token A example';
+      open.href = hrefOf(resolve(inLang(sample)));
+      dialog.append(title, text, back, open);
+      document.body.appendChild(dialog);
+      back.onclick = function () { dialog.close(); };
+      dialog.onclose = function () { dialog.remove(); };
+      dialog.showModal();
+    };
+  }
+  function bindSamples() {
+    document.querySelectorAll('.screen[data-nav="home"] .tcard').forEach(function (card) {
+      var token = card.querySelector('.t-name').textContent;
+      var cover = card.querySelector('.tc-cover');
+      if (token !== '示例应收代币 A' && base(cover.hash.slice(2)) === 'token') sampleOnly(cover, token, 'token');
+    });
+  }
+  // 从首页进入代币或企业筛选列表时，返回入口跟随来处。分文件链接也带上来处。
+  var fromHome = qs.get('from');
+  function homeBack(s) {
+    var back = s.querySelector('a.back');
+    if (!back) return;
+    if (!back.dataset.original) {
+      back.dataset.original = back.getAttribute('href');
+      back.dataset.label = back.textContent;
+    }
+    var home = history.state && history.state.fromHome;
+    if (fromHome && pageKey(fromHome) === 'home' && META[base(fromHome)]) {
+      home = fromHome;
+      history.replaceState({ fromHome: home }, '', location.href);
+      fromHome = null;
+    }
+    back.href = home ? hrefOf(resolve(inLang(home))) : back.dataset.original;
+    back.textContent = home ? (lang() === 'zh' ? '← 返回首页' : '← Back to home') : back.dataset.label;
+  }
   /* 页面内链接（含页头导航、页脚）沿用当前语言与身份。弹层内链接以目标画面的身份为准。画面目录自己处理。 */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#catalogue')) return;
     var m = a.getAttribute('href').match(/^(?:\.\.\/[^?#]+(?:\?[^#]*)?)?#\/(.+)$/); if (!m) return;
     var s = cur(), id = inLang(decodeURIComponent(m[1]));
+    if (a.matches('[data-retry],.ec-retry')) {
+      keepY = window.scrollY;
+      var group = a.closest('.ecard,.block,.hero-visual');
+      if (group) retryFocus = [group.classList[0], Array.from(s.getElementsByClassName(group.classList[0])).indexOf(group)];
+    }
     // DISC-09-A16：保留首页及阅读位置，只恢复页头登录入口。不要改写可复用的退出链接。
-    if (s && s.dataset.nav === 'home' && a.hasAttribute('data-logout')) {
+    if (s && a.hasAttribute('data-logout')) {
       e.preventDefault();
       keepY = window.scrollY;
       setWho('public');
       overlayOpener = document.querySelector('[data-wallet-btn]');
-      go(panelReturn && pageKey(panelReturn[1]) === 'home' ? panelReturn[1] : id);
+      go(panelReturn ? resolve(panelReturn[1]) : id);
       return;
     }
     id = s && isModal(s) ? leave(s, id) : resolve(id);
-    a.setAttribute('href', hrefOf(id));
+    var href = hrefOf(id);
+    if (s && s.dataset.nav === 'home' && a.matches('.tc-cover,.ec-foot a:not(.ec-retry)') && base(id) !== 'tokens-dd-issuer') {
+      if (has(id)) fromHome = base(s.dataset.screen);
+      else href = href.replace('#/', '&from=' + encodeURIComponent(base(s.dataset.screen)) + '#/');
+    }
+    a.setAttribute('href', href);
   }, true);
   /* ---------- 画面目录 ---------- */
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1885,7 +1995,9 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     var s = cur(); keepCat = true;
     if (t.dataset.whoSet) {
       setWho(t.dataset.whoSet);
-      var target = isModal(s) ? s.dataset.close : s.dataset.screen;
+      var target = isModal(s) ? (s.dataset.close || s.dataset.bg) : s.dataset.screen;
+      if (panelReturn && panelReturn[0] === s.dataset.screen) target = panelReturn[1];
+      if (s.querySelector('.viewer') && who !== 'funder') target = inLang(who === 'stale' ? 'file-revoked' : 'file-locked');
       /* 当前画面只属于另一身份（如资金方的读取失败画面）时，回到该页面在新身份下的画面 */
       var w = whoOf(target);
       if (w && w !== who && D.variants[pageKey(target)]) target = inLang(pageKey(target));
@@ -1893,7 +2005,8 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
       if (target === s.dataset.screen) { sync(); return; }
       go(target); return;
     }
-    if (t.dataset.catGo) adopt(t.dataset.catGo);
+    if (t.dataset.catGo === 'file-locked') setWho('public');
+    else if (t.dataset.catGo) adopt(t.dataset.catGo);
     var id = t.dataset.catGo ? inLang(t.dataset.catGo) : inLang(resolve(t.dataset.catPage));
     t.setAttribute('href', hrefOf(id, true));
   }, true);
@@ -1902,7 +2015,14 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
   }, true);
   function sync() {
     var s = cur(); if (!s) return;
-    if (s.hasAttribute('data-public') && who !== 'public') setWho('public');
+    var choice = document.querySelector('dialog.sample-choice[open]');
+    if (choice) choice.close();
+    if (!isModal(s)) homeBack(s);
+    var nextWho = s.hasAttribute('data-public') ? 'public' : who;
+    if (new URLSearchParams(location.search).get('who') !== nextWho) setWho(nextWho);
+    if (base(s.dataset.screen) === 'file-locked') {
+      s.querySelector('.v-state .pill.solid').hidden = who !== 'public';
+    }
     var l = lang();
     document.documentElement.dataset.lang = l;
     document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
@@ -1913,13 +2033,14 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     document.querySelectorAll('[data-lang-to]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.langTo === l ? 'true' : 'false'); });
     setMenu(s.hasAttribute('data-lang-open'));
     if (panelReturn && panelReturn[0] !== s.dataset.screen) panelReturn = null;
-    // 空、缺数据等首页共用钱包面板，面板下方沿用打开时的静态画面。
-    if (s.dataset.nav === 'home' && s.querySelector('.wpop')) {
-      var source = panelReturn && pageKey(panelReturn[1]) === 'home' ? panelReturn[1] : s.dataset.bg;
+    // 钱包面板沿用实际打开它的列表、对象或明细，避免背景换成其他演示对象。
+    if (s.querySelector('.wpop')) {
+      var source = panelReturn && has(panelReturn[1]) ? panelReturn[1] : s.dataset.bg;
       var bg = s.querySelector('.bg');
       if ((bg.dataset.source || s.dataset.bg) !== source) {
-        var home = document.querySelector('.screen[data-screen="' + source + '"]');
-        bg.replaceChildren(...Array.from(home.children, node => node.cloneNode(true)));
+        var origin = document.querySelector('.screen[data-screen="' + source + '"]');
+        bg.replaceChildren(...Array.from(origin.children, node => node.cloneNode(true)));
+        bg.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
         bg.dataset.source = source;
       }
     }
@@ -1927,6 +2048,15 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     var cat = document.getElementById('catalogue');
     if (cat && keepCat) { cat.open = true; keepCat = false; }
     if (keepY !== null) { var y = keepY; keepY = null; window.scrollTo(0, y); }
+    if (retryFocus) {
+      var group = s.getElementsByClassName(retryFocus[0])[retryFocus[1]];
+      retryFocus = null;
+      if (group) {
+        var target = group.querySelector('.ec-retry,.ec-cover,h2') || group;
+        if (!target.matches('a,button')) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
     var d = s.querySelector('.dlg,.wpop,.viewer');
     if (d && !activeOverlay) overlayOpener = lastControl || document.activeElement;
     if (d) {
@@ -1941,11 +2071,13 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
     lastControl = null;
   }
   function init() {
-    if (!who) { var s = cur(); setWho((s && whoOf(s.dataset.screen)) || 'public'); }
-    else { var u = new URL(location.href); if (u.searchParams.has('cat')) { u.searchParams.delete('cat'); history.replaceState(history.state, '', u.href); } }
+    bindSamples();
+    var s = cur();
+    setWho(who || (s && whoOf(s.dataset.screen)) || 'public');
     sync();
   }
   window.addEventListener('hashchange', sync);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   function scrolled() { document.documentElement.classList.toggle('scrolled', window.scrollY > 4); }
   window.addEventListener('scroll', scrolled, { passive: true }); scrolled();
@@ -1966,14 +2098,53 @@ window.DISC_DEMO={"mod": "P2-企业信息", "wallet": "0x8A…3F21", "identities
  * 链上地址、合约地址、交易哈希：[data-copy] 复制完整值并短暂提示；[data-explorer] 打开区块链浏览器（原型不跳转，地址由网络配置提供）。 */
 (function () {
   function cur() { return document.querySelector('.screen.on'); }
-  function copy(btn) {
-    var v = btn.dataset.copy;
-    function done() { btn.classList.add('copied'); setTimeout(function () { btn.classList.remove('copied'); }, 1200); }
-    function fallback() {
-      var t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* 浏览器不允许时只给提示 */ } t.remove(); done();
+  var copyRun = 0, feedback, copied;
+  function clearCopy() {
+    copyRun++;
+    if (feedback) feedback.remove();
+    if (copied) copied.classList.remove('copied');
+    feedback = copied = null;
+  }
+  window.addEventListener('hashchange', clearCopy);
+  window.addEventListener('pagehide', clearCopy);
+  async function copy(btn) {
+    clearCopy();
+    var run = copyRun, v = btn.dataset.copy, screen = cur(), ok = false;
+    if (!v || !screen.contains(btn) || btn.closest('[inert]')) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(v);
+        ok = true;
+      } else {
+        var t = document.createElement('textarea');
+        t.value = v; t.readOnly = true; t.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(t);
+        try { t.select(); ok = document.execCommand('copy') === true; }
+        finally { t.remove(); btn.focus({ preventScroll: true }); }
+      }
+    } catch (e) { /* 拒绝写入时保留手动复制，不展示系统异常 */ }
+    if (run !== copyRun || screen !== cur()) return;
+    var zh = document.documentElement.dataset.lang === 'zh';
+    feedback = document.createElement('div');
+    feedback.className = 'copy-result';
+    feedback.setAttribute('role', 'status');
+    screen.appendChild(feedback);
+    if (ok) {
+      copied = btn;
+      btn.classList.add('copied');
+      feedback.textContent = zh ? '已复制' : 'Copied';
+      setTimeout(function () { if (run === copyRun) clearCopy(); }, 1500);
+    } else {
+      var field = document.createElement('input'), close = document.createElement('button');
+      feedback.textContent = zh ? '复制失败，请手动复制' : 'Copy failed. Copy the value manually.';
+      field.readOnly = true; field.value = v; field.setAttribute('aria-label', feedback.textContent);
+      close.type = 'button'; close.textContent = zh ? '关闭' : 'Close';
+      function dismiss() { clearCopy(); btn.focus({ preventScroll: true }); }
+      close.onclick = dismiss;
+      feedback.onkeydown = function (e) { if (e.key === 'Escape') { e.stopPropagation(); dismiss(); } };
+      feedback.append(field, close);
+      field.focus({ preventScroll: true }); field.select();
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, fallback); else fallback();
   }
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-copy]');

@@ -11,6 +11,14 @@
     var all = screens(); if (!all.length) return;
     var id = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
     var cur = all.filter(function (s) { return s.dataset.screen === id; })[0] || all[0];
+    // 显示前先核对当前演示身份，避免历史记录直接恢复旧权限下的文件或明细。
+    if (window.discScreenFor) {
+      var target = window.discScreenFor(cur);
+      if (target !== cur.dataset.screen) {
+        cur = all.find(function (s) { return s.dataset.screen === target; }) || all[0];
+        history.replaceState(history.state, '', '#/' + cur.dataset.screen);
+      }
+    }
     all.forEach(function (s) { s.classList.toggle('on', s === cur); });
     var nav = cur.dataset.nav || '';
     document.querySelectorAll('.nav a[data-nav]').forEach(function (a) {
@@ -23,5 +31,6 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', show);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) show(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
 })();

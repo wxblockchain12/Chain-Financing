@@ -149,6 +149,9 @@ footer .ring{stroke:var(--issuer-b);opacity:.32;pointer-events:none}
   & .ec-fin-c i{width:clamp(14px,1.2vw,17px);background:var(--card-zero);border-radius:2px 2px 0 0}
   & .ec-fin-c i.on{background:linear-gradient(180deg,#2855e6,#629aff);border-radius:4px 4px 0 0}
   & .ec-fin-c div:has(i:not(.on,.gap)) em{color:var(--card-sub);font-weight:400;font-size:12px}
+  & .ec-fin-c:has(.ec-unread)::before{display:none}
+  & .ec-fin-c:has(.ec-unread)>div:not(.ec-unread)::before{content:"";position:absolute;bottom:21px;inset-inline:0;height:1px;background:var(--card-rule)}
+  & .ec-unread em{color:var(--wave-c-warn);margin-bottom:9px}
   & .ec-fin-c i.gap{height:34px;border:1px dashed var(--card-sub);background:repeating-linear-gradient(135deg,transparent 0 3px,var(--card-edge) 3px 5px)}
   & .ec-fin-c i.gap+span{font-weight:700;color:var(--wave-c-warn)}
   & .ec-fin-h .ec-gap{display:flex;align-items:center;min-height:36px;font-size:14px;font-weight:700;color:var(--wave-c-warn);line-height:1.45}
@@ -336,8 +339,8 @@ html[data-lang="en"] .issuers.whole .ec-id{max-width:60%}
 .ihero .hk em{line-height:20px;font-variant-numeric:tabular-nums}
 .ihero .hk em span{color:inherit;font:inherit;letter-spacing:0}
 .ihero .hk em strong{color:var(--card-text)}
-.screen[data-nav="issuers"] .issuers.whole .ec-foot:has(.ec-retry){padding-left:var(--card-x);justify-content:space-between}
-.screen[data-nav="issuers"] .ec-retry{text-decoration:underline;text-underline-offset:4px}
+.issuers.whole .ec-foot:has(.ec-retry){padding-left:var(--card-x);justify-content:space-between}
+.issuers.whole .ec-retry{text-decoration:underline;text-underline-offset:4px}
 .ihero .hk-access{grid-column:span 2;align-self:center}
 .screen[data-nav="issuers"] .hk-access .lock-panel{min-height:0;flex-direction:row;padding:14px 20px;color:var(--card-text)}
 .screen[data-nav="issuers"] .hk-access .lock-panel .lk{width:20px;height:20px;padding:0;background:none;box-shadow:none}
@@ -632,7 +635,7 @@ html[data-lang="en"] [data-l="zh"],html[data-lang="zh"] [data-l="en"]{display:no
 .ov-cells.c4w{grid-template-columns:repeat(3,minmax(0,.8fr)) minmax(0,1.6fr)}
 .ops-grp .ctiles.c3 .kv b small{display:block;margin:2px 0 0}
 /* ---------- WS-758 · PRD v2.3：固定页头、语言下拉、首页整卡进入企业页 ---------- */
-.site-head{position:sticky;top:0;z-index:20;transition:background-color .2s,box-shadow .2s}
+.site-head{position:sticky;top:0;z-index:35;transition:background-color .2s,box-shadow .2s}
 html.scrolled .site-head{background:color-mix(in srgb,var(--wave-bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--wave-line-soft),0 8px 24px rgba(22,22,22,.05)}
 .wanchor{position:sticky;top:88px}
 .seg{top:100px}
@@ -701,8 +704,10 @@ html.scrolled .site-head{background:color-mix(in srgb,var(--wave-bg) 94%,transpa
 .hx-b:hover,.hx-b:focus-visible{background:var(--wave-violet-wash);color:var(--wave-brand)}
 .hx-b .ic{width:15px;height:15px}
 .hx-b.copied{color:var(--wave-brand)}
-.hx-b.copied::after{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:var(--paper-blue);color:var(--card-blue);font-size:12px;white-space:nowrap;content:"Copied"}
-html[data-lang="zh"] .hx-b.copied::after{content:"已复制"}
+.copy-result{display:flex;align-items:center;gap:12px;position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:1200;padding:14px 20px;border-radius:14px;background:var(--wave-ink);color:white;font-size:14px;box-shadow:var(--float-shadow);white-space:nowrap}
+.copy-result input{width:32ch;font:14px monospace;padding:7px 10px;color:var(--wave-ink);background:white;border-radius:6px}
+.copy-result button{color:inherit;text-decoration:underline;cursor:pointer;background:transparent;border:0;padding:8px}
+.v-state .pill[hidden]{display:none}
 .tsec .f b .hx .mono,.ltable .hx .mono{word-break:normal;font-size:13px}
 .grp{margin-top:56px;scroll-margin-top:164px}
 .grp-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding-bottom:14px;border-bottom:1px solid var(--card-edge)}
@@ -837,3 +842,13 @@ html[data-tview="cards"] .ttable{display:none}
 .hx.full .mono{white-space:normal;word-break:break-all;font-size:12px}
 .hx.full .hx-b{vertical-align:middle}
 .fh{display:block;overflow-wrap:anywhere}
+
+button.sample-only{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
+.sample-choice{border:0;margin:auto;padding:28px;border-radius:var(--radius-card);box-shadow:var(--wave-card-shadow);color:var(--wave-ink)}
+.sample-choice::backdrop{background:rgb(0 0 0 / 40%)}
+.sample-choice h2{font-size:21px}
+.sample-choice p{margin:12px 0 24px}
+.sample-choice a{margin-left:12px}
+
+/* 等待态已有同名弹窗标题。 */
+.dlg .dh + .wait b{display:none}
