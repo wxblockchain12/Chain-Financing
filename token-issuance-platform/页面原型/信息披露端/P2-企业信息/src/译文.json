@@ -187,7 +187,11 @@
   "采购发票 完整月度统计表": "Purchase invoices by month",
   "采购付款 完整月度统计表": "Purchase payments by month",
   "采购 完整月度统计表": "Purchases by month",
-  "12 月（月内）": "Dec · Month to date"
+  "12 月（月内）": "Dec · Month to date",
+  "资格暂无法确认，仅显示公开内容。": "Access unconfirmed. Public content only.",
+  "结清笔数": "Settled financings",
+  "12 月累计": "December to date",
+  "销售 · 主合同 12-27 / 外销订单 12-28 · 其余各项 12-28": "Sales · Main contracts Dec 27 / Export orders Dec 28 · Other items Dec 28"
  },
  "patterns": [
   [

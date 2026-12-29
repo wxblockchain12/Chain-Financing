@@ -5,11 +5,12 @@
 
 画面（data-screen）：
   issuers / issuers-missing / issuers-empty / issuers-fail                       发行企业列表
+  issuer-b / issuer-c                                         企业乙、丙公开样例
   issuer / issuer-funder / issuer-revert / issuer-{split,stale,partial,repair,closed} 等企业页，见 README 画面清单
   issuer-connect* / issuer-wallet / issuer-wallet-stale         从企业页连接钱包、当前钱包（由 _shared/公共框架.html 的同名画面复制，背景换成企业页）
   fin-detail / fin-detail-public / fin-detail-revert            企业融资月度统计 · 完整月度统计表
   ops-detail / ops-detail-public / detail-fail                  企业经营月度统计 · 完整月度统计表、明细读取失败
-页面数据均为演示数据。规则、校验与异常分支以 PRD v2.12 P2-企业信息 为准。
+页面数据均为演示数据。规则、校验与异常分支以 PRD v2.13 P2-企业信息 为准。
 """
 import pathlib, re
 from dataclasses import dataclass
@@ -234,8 +235,9 @@ def bar_chart(months, series, aria, unit, fmt=money, w=720, h=250):
                 v = vs[i]
                 x = x0 + j * (bw + gap)
                 if isinstance(v, tuple):   # 缺少汇率，不形成折算 USD
-                    o.append(f'<rect x="{x + .75:.1f}" y="{base - 48}" width="{bw - 1.5}" height="48" rx="4" class="nrbox"><title>{m} · {name} 缺少 {"、".join(v[1])} 汇率</title></rect>'
-                             f'<text x="{x + bw / 2:.1f}" y="{base - 54}" class="gapt" text-anchor="middle">?</text>')
+                    # 无可折算金额时不赋予柱高。保留独立 title 供键盘与鼠标逐月读数。
+                    o.append(f'<g class="rate-gap"><title>{m} · {name} 缺少 {"、".join(v[1])} 汇率</title>'
+                             f'<text x="{x + bw / 2:.1f}" y="{base - 9}" class="gapt" text-anchor="middle">—</text></g>')
                 elif v == 0:
                     o.append(f'<rect x="{x:.1f}" y="{base - 2}" width="{bw}" height="2" class="zero"><title>{m} · {name} 0 {unit}</title></rect>')
                 else:
@@ -388,7 +390,7 @@ def heading_numbers(x, funder, lock_href, lock_btn):
         items.append(f'<div class="hk-access">{lock_panel(lock_href, lock_btn)}</div>')
         return ''.join(items)
 
-    # 旧值仍不参与完整合计。总览只呈现结果和状态，业务日期见原有明细。
+    # 跨月未确认的旧值不参与完整合计。总览只呈现结果和状态，业务日期见原有明细。
     principal = INCOMPLETE if x.old_principal else f'{money(sum(data["prin"]))}<small>USDT</small>'
     principal_status = tag('未更新') if x.old_principal else status
     items.append(f'<div class="hk"><span>累计成功融资本金{principal_status}</span><b>{principal}</b></div>')
@@ -401,7 +403,11 @@ def hero(funder=True, x=DAILY, name='企业甲（演示）', av='甲', eyebrow='
          lock_href='#/issuer-connect', lock_btn='连接钱包'):
     # 企业页整页只标一个最近成功取得时间，按企业信息 DISC-06-A49：取各项中最早的一个；未更新时回到较早的时间
     # 跨月的两次重读只恢复受限数据，公众时刻保持不变。
-    got = '2027-01-01 10:00' if not funder and x.closed and x.key != 'd' else x.retrieved
+    got = x.retrieved
+    if x.closed and x.key != 'd':
+        # 演示时间均为 UTC+08:00。公开批次在两次受限重读后仍是 10:00。
+        public_at = '2027-01-01 10:00'
+        got = min(public_at, x.retrieved) if funder else public_at
     if fields is None:
         fields = [('英文名称', 'Enterprise A (Demo) Limited'), ('注册国家或地区', '中国香港'),
                   ('注册地址', '香港中环示例道 1 号示例大厦 18 楼（演示）')]   # 州／省来源未提供，不展示
@@ -449,7 +455,7 @@ def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='�
         disb = ''.join(f'<b>{money(sum(v))}<small>{c}</small></b>' for c,v in f['disb'].items())
         tiles = ('<p class="cap">期间小计</p><div class="ctiles c4">' + principal
                  + tile('已还本金', money(sum(f['rp'])), 'USDT') + tile('已还利息', money(sum(f['ri'])), 'USDT')
-                 + tile('当月结清', sum(f['clr']), '笔') + '</div>'
+                 + tile('结清笔数', sum(f['clr']), '笔') + '</div>'
                  + f'<div class="kv multi"><span>实际放款金额</span><div>{disb}</div></div>')
         od = (tile('逾期笔数', UNAVAILABLE) + tile('逾期业务未偿本金', UNAVAILABLE) if x.no_overdue
               else tile('逾期笔数', f['od'][-1][0], '笔') + tile('逾期业务未偿本金', money(f['od'][-1][1]), 'USDT'))
@@ -467,9 +473,9 @@ def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='�
 
 OPS_BASIS = f'<span>折算 USD · 月末汇率</span> · <span>{RATE_SRC}</span>'
 
-def ops_meta(x):
+def ops_meta(x, pending=True):
     through = '2026-12-31' if x.closed else '2026-12-28'
-    return f'2026-04-01 — {through} (UTC+08:00)' + (' · <span>2027-01 尚未形成</span>' if x.closed else '')
+    return f'2026-04-01 — {through} (UTC+08:00)' + (' · <span>2027-01 尚未形成</span>' if pending and x.closed else '')
 
 def ops_section(funder=True, x=DAILY, fail=False, lock_href='#/issuer-connect', lock_btn='连接钱包'):
     meta = '<span>直接交易方</span> · <span>' + ops_meta(x) + '</span>'
@@ -523,9 +529,10 @@ def ops_section(funder=True, x=DAILY, fail=False, lock_href='#/issuer-connect', 
                 value = '未合计' if x is SPLIT and st == '销售' else f'{cnt(st, -1)}<small>{unit}</small>'
                 return f'<div class="kv"><span>{st}</span><b>{value}</b></div>'
             values = ''.join(count_tile(st, u) for st, u in UNIT.items())
-            current = f'<div class="ops-grp"><h3>12 月累计至 28 日</h3><div class="ctiles c4">{values}</div></div>'
+            heading = '12 月累计' if x is SPLIT else '12 月累计至 28 日'
+            current = f'<div class="ops-grp"><h3>{heading}</h3><div class="ctiles c4">{values}</div></div>'
             if x is SPLIT:
-                current += '<p class="note">销售 · 主合同 12-27 / 外销订单 12-28</p>'
+                current += '<p class="note">销售 · 主合同 12-27 / 外销订单 12-28 · 其余各项 12-28</p>'
         left = (f'<div class="panel">{current}<p class="cap">{OPS_M[last]} · <span>整月</span> · {OPS_BASIS}</p>{tiles}'
                 f'<p class="cap">2026-04 — {OPS_M[last]} · 整月</p>'
                 f'{chart}{nr}</div>')
@@ -591,20 +598,32 @@ list_head = '<div class="page-head"><div><h1>发行企业</h1></div></div>'
 def issuer_list(cards):
     return page(list_head + f'<div class="issuers whole">{cards}</div>', [])
 
-def missing_request():
-    """沿用默认卡，只有甲的需求数未取得。重读与整卡、代币链接独立。"""
-    cards = (SHARED / 'parts/issuer-cards.html').read_text(encoding='utf-8').split('</article>')
-    field = '<b>3</b><span>已发布需求数</span>'
-    if len(cards) != 4 or '企业甲（演示）' not in cards[1] or cards[1].count(field) != 1:
-        raise ValueError('请核对企业甲的需求样本')
-    footer = '<div class="ec-foot">'
-    cards[1] = cards[1].replace(field, '<b>—</b><span>已发布需求数</span>').replace(
-        footer, footer + '<a class="ec-retry" href="#/issuers">重新读取</a>')
+# 沿用共用卡片的已有样例，各卡独立路由。只有甲有完整的两类月度统计。
+CARDS = (SHARED / 'parts/issuer-cards.html').read_text(encoding='utf-8').split('</article>')
+if len(CARDS) != 4 or '企业甲（演示）' not in CARDS[1]:
+    raise ValueError('请核对发行企业卡顺序')
+PREVIEWS = ((0, 'issuer-c', '丙', '阿联酋'), (2, 'issuer-b', '乙', '新加坡'))
+
+# 甲的代币筛选不能用作乙或丙的筛选。共用卡提供各自的筛选页后，两个入口都沿用它。
+for i, target, av, country in PREVIEWS:
+    if f'企业{av}（演示）' not in CARDS[i] or country not in CARDS[i]:
+        raise ValueError(f'请核对企业{av}样例')
+    CARDS[i] = re.sub(r'(<a class="ec-cover" href="#/)[^"]+', rf'\g<1>{target}', CARDS[i])
+    CARDS[i] = CARDS[i].replace('href="#/tokens-issuer"', 'href="#/tokens-dd-issuer"')
+
+def list_cards(missing=False):
+    cards = CARDS.copy()
+    if missing:
+        field = '<b>3</b><span>已发布需求数</span>'
+        if cards[1].count(field) != 1:
+            raise ValueError('请核对企业甲的需求样本')
+        footer = '<div class="ec-foot">'
+        cards[1] = cards[1].replace(field, '<b>—</b><span>已发布需求数</span>').replace(
+            footer, footer + '<a class="ec-retry" href="#/issuers">重新读取</a>')
     return '</article>'.join(cards)
 
-S.append(screen('issuers', '发行企业列表', '默认（公众与已连接相同）',
-                issuer_list('<!--@include parts/issuer-cards.html-->')))
-S.append(screen('issuers-missing', '发行企业列表', '企业甲 · 需求数无旧值', issuer_list(missing_request())))
+S.append(screen('issuers', '发行企业列表', '默认（公众与已连接相同）', issuer_list(list_cards())))
+S.append(screen('issuers-missing', '发行企业列表', '企业甲 · 需求数无旧值', issuer_list(list_cards(missing=True))))
 S.append(screen('issuers-empty', '发行企业列表', '空 · 尚无已披露的发行企业',
                 page(list_head + state_box('暂无发行企业', '', '<a class="pill" href="#/home">返回首页</a>', empty=True), [])))
 S.append(screen('issuers-fail', '发行企业列表', '整表读取失败', page(list_head + retry_box('issuers'), [])))
@@ -620,29 +639,54 @@ def issuer_body(funder, x=DAILY, **kw):
 S.append(screen('issuer', '企业页', '默认 · 公众', page(issuer_body(False), ISSUER_CRUMB), connect='issuer-connect'))
 S.append(screen('issuer-funder', '企业页', '已连接 · 可查看全部', page(issuer_body(True), ISSUER_CRUMB),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
-revert = (f'<div class="revert" role="status">{ic("i-alert")}<span><b>暂时无法确认可查看的内容，现在仅显示公开内容。</b>'
+revert = (f'<div class="revert" role="status">{ic("i-alert")}<span><b>资格暂无法确认，仅显示公开内容。</b>'
           f'身份资料最近成功取得 2026-12-09 09:00{TZ8}。</span><a class="pill" href="#/issuer-wallet-stale">查看当前身份</a></div>')
 S.append(screen('issuer-revert', '企业页', '暂时无法确认可查看的内容 · 仅显示公开内容',
                 page(revert + issuer_body(False, lock_href='#/issuer-wallet-stale', lock_btn='查看当前身份'), ISSUER_CRUMB),
                 wallet=WALLET, wallet_panel='issuer-wallet-stale'))
+# 展开乙和丙时只用共用卡已有的企业资料、计数和六个月结果，避免借用甲的档案和金额。
+def issuer_preview(card, av, country):
+    name = f'企业{av}（演示）'
+    counts = re.findall(r'<b>([0-9]+)</b><span>([^<]+)</span>', card)
+    series = [int(v) for v in re.findall(r'<em>([0-9]+)</em>', card)]
+    if len(counts) != 3 or len(series) != len(FIN_M):
+        raise ValueError(f'请核对{name}的公开计数')
+    tiles = ''.join(f'<div class="kv"><span>{label}</span><b>{v}</b></div>' for v, label in counts)
+    header = (f'<section class="ihero"><div class="ih-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg>'
+              f'<div class="ih-id"><span class="i-avatar xl inv" aria-hidden="true">{av}</span>'
+              f'<div><span class="eyebrow-d">ISSUER · 原发行企业</span><h1>{name}</h1></div></div>'
+              f'<span class="ih-time"><span>平台最近成功取得</span><b>{SYNC_OK}{TZ8}</b></span></div>'
+              f'<div class="ih-f"><div><span>注册国家或地区</span><b>{country}</b></div></div>'
+              f'<div class="ctiles c3">{tiles}</div></section>')
+    token_route = re.search(r'class="ec-foot">\s*<a href="#/([^"]+)"', card).group(1)
+    link = f'<a class="link" href="#/{token_route}">查看该企业代币（{counts[0][0]}）→</a>'
+    panel = ('<section class="sec">' + sec_head('01 · FINANCING', '企业融资月度统计', '', link)
+             + f'<div class="pbar"><span>统计月份</span><span class="pselect">{FIN_M[0]} — {FIN_M[-1]}</span></div>'
+             + '<div class="panel">' + mini_counts(FIN_M, [('成功融资笔数', series)]) + '</div></section>')
+    return page(header + panel, [('发行企业', 'issuers'), (name, '')])
+
+for idx, target, av, country in PREVIEWS:
+    S.append(screen(target, '企业页', f'企业{av} · 公开摘要', issuer_preview(CARDS[idx], av, country)))
+
 STAGES = [(SPLIT, '经营 · 来源截至日不同'), (OLD, '融资未更新 · 付息前'), (PART, '跨月 · 部分失败'), (REPAIR, '跨月 · 本金已恢复'), (CLOSED, '跨月 · 整月已确认')]
 
 for x, label in STAGES:
     S.append(screen('issuer-' + x.key, '企业页', label, page(issuer_body(True, x), ISSUER_CRUMB),
                     wallet=WALLET, wallet_panel='issuer-wallet'))
-    # 权限变化不切换统计期间。受限项失败和旧值不出现在公开画面。
-    if x.closed or x.stale:
-        sid = 'issuer-' + x.key + '-public'
-        S.append(screen(sid, '企业页', label + ' · 资格变化',
-                        page(issuer_body(False, x), ISSUER_CRUMB), connect='issuer-connect'))
+    # 权限变化只切换可见字段，期间和来源状态仍对应同一静态样本。
+    sid = 'issuer-' + x.key + '-public'
+    S.append(screen(sid, '企业页', label + ' · 资格变化',
+                    page(issuer_body(False, x), ISSUER_CRUMB), connect='issuer-connect'))
 S.append(screen('issuer-fail', '企业页', '整区读取失败 · 经营统计', page(issuer_body(True, fail=True), ISSUER_CRUMB),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
+S.append(screen('issuer-fail-public', '企业页', '经营统计未取得 · 公开范围',
+                page(issuer_body(False, fail=True), ISSUER_CRUMB), connect='issuer-connect'))
 S.append(screen('issuer-empty', '企业页', '空 · 企业暂无可读披露内容',
                 page('<div class="page-head"><div><h1>企业乙（演示）</h1></div></div>'
                      + state_box('该企业当前没有可读的披露内容', '', '<a class="pill" href="#/issuers">返回发行企业列表</a>', empty=True),
                      [('发行企业', 'issuers'), ('企业乙（演示）', '')])))
 S.append(screen('issuer-missing', '企业页', '企业不可读（不存在或未纳入披露）',
-                page(state_box('无法阅读该企业', '该企业不存在或未纳入披露。', '<a class="pill" href="#/issuers">返回发行企业列表</a>'),
+                page(state_box('无法阅读该企业', '', '<a class="pill" href="#/issuers">返回发行企业列表</a>'),
                      [('发行企业', 'issuers'), ('企业', '')])))
 
 # 从代币详情质押分区进入的实际融资企业（本端无成功发行记录），定位到融资统计
@@ -714,7 +758,8 @@ def fin_table(funder, x):
         if i == -1 and x.stale:
             kind = f'<span>{kind}</span> ' + tag('未更新')
         rows.append(f'<tr><th class="stick">{m}{note}</th><td>{date}</td><td>{kind}</td>{cells(i)}</tr>')
-    foot = f'<tfoot><tr><th class="stick">期间小计</th><td colspan="2">{x.period}</td>{cells(-1, True)}</tr></tfoot>'
+    subtotal_status = tag('未更新') if x.stale else ''
+    foot = f'<tfoot><tr><th class="stick">期间小计</th><td colspan="2">{subtotal_status}</td>{cells(-1, True)}</tr></tfoot>'
     return f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="企业融资月度统计完整表"><table class="mtable"><thead>{head}</thead><tbody>{"".join(rows)}</tbody>{foot}</table></div>'
 
 def _rows_frame(ncol, body_for_month, x, split=False, amounts=False):
@@ -827,7 +872,7 @@ def detail_page(kind, funder, back, top='', note='', x=DAILY):
         crumb = '融资统计全部明细'
     else:
         title = '企业经营月度统计 · 全部明细'
-        meta = f'<span>直接交易方</span><span>{ops_meta(x)}</span>'
+        meta = f'<span>直接交易方</span><span>{ops_meta(x, pending=False)}</span>'
         table = None
         action = ''
         if funder:
@@ -850,7 +895,7 @@ for x, label in STAGES + [(OTHER, '企业丁 · 实际融资企业')]:
     for key, group in [('fin','企业融资月度统计 · 全部明细'), ('ops','企业经营月度统计 · 全部明细')]:
         if x is OTHER and key == 'ops':
             continue
-        if x is not OTHER and (x.closed or x.stale):
+        if x is not OTHER:
             S.append(screen(key + '-detail-' + x.key + '-public', group,
                             label + ' · 资格变化',
                             detail_page(key, False, back + '-public', x=x), connect='issuer-connect'))
@@ -869,11 +914,13 @@ S.append(screen('fin-detail-revert', '企业融资月度统计 · 全部明细',
 S.append(screen('ops-detail', '企业经营月度统计 · 全部明细', '已连接 · 可查看全部', detail_page('ops', True, 'issuer-funder'),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
 S.append(screen('ops-detail-public', '企业经营月度统计 · 全部明细', '公众 · 只含客户数与供应商数', detail_page('ops', False, 'issuer'), connect='issuer-connect'))
-S.append(screen('detail-fail', '企业经营月度统计 · 全部明细', '明细读取失败（代表性异常）',
-                f'<div class="wrap page">{crumbs(("发行企业", "issuers"), ("企业甲（演示）", "issuer-funder"), ("经营统计全部明细", ""))}'
-                '<div class="page-head"><div><h1>企业经营月度统计 · 全部明细</h1></div></div>'
-                + retry_box('ops-detail', 'issuer') + '</div>',
-                wallet=WALLET, wallet_panel='issuer-wallet'))
+for funder in (True, False):
+    sid = 'detail-fail' if funder else 'detail-fail-public'
+    attrs = dict(wallet=WALLET, wallet_panel='issuer-wallet') if funder else dict(connect='issuer-connect')
+    S.append(screen(sid, '企业经营月度统计 · 全部明细', '明细读取失败',
+                    f'<div class="wrap page">{crumbs(("发行企业", "issuers"), ("企业甲（演示）", "issuer"), ("经营统计全部明细", ""))}'
+                    '<div class="page-head"><div><h1>企业经营月度统计 · 全部明细</h1></div></div>'
+                    + retry_box('ops-detail', 'issuer') + '</div>', **attrs))
 
 # ======================= 从企业页连接钱包、当前钱包（复制公共框架画面） =======================
 FRAME = (SHARED / '公共框架.html').read_text(encoding='utf-8')
