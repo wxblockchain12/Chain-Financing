@@ -252,10 +252,12 @@ def render(title, screens, inner, owner, mod=None):
     frame = (SHARED / 'frame.html').read_text(encoding='utf-8')
     # 首页单独加载主视觉，首页与企业信息共用通用波纹。全站离线件各内联一次。
     has_home = mod is None or mod == NAV_TO_MOD['home']
-    # 首页文件不输出通用同步说明。全站单文件由 home.css 按当前画面切换。
+    # 首页与企业页不输出同步说明。企业页仅保留页头的演示标识。
     footer = r'<span class="sync-foot">\1</span>' if mod is None else r'<span>\1</span>'
     if mod == NAV_TO_MOD['home']:
         footer = ''
+    if mod == NAV_TO_MOD['issuers']:
+        frame = re.sub(r'[ \t]*<div class="f-bottom"><!--@sync-foot-->.*?</div>', '', frame, flags=re.S)
     frame = re.sub(r'<!--@sync-foot-->(.*?)<!--@end-sync-foot-->', footer, frame, flags=re.S)
     frame = frame.replace('<!--@home-style-->', '\n<!--@style home.css-->' if has_home else '')
     frame = frame.replace('<!--@home-art-->', (SHARED / 'parts/home-art.svg').read_text(encoding='utf-8') if has_home else '')

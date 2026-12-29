@@ -336,6 +336,33 @@ html[data-lang="en"] .issuers.whole .ec-id{max-width:60%}
 .ihero .hk em{line-height:20px;font-variant-numeric:tabular-nums}
 .ihero .hk em span{color:inherit;font:inherit;letter-spacing:0}
 .ihero .hk em strong{color:var(--card-text)}
+.screen[data-nav="issuers"] .issuers.whole .ec-foot:has(.ec-retry){padding-left:var(--card-x);justify-content:space-between}
+.screen[data-nav="issuers"] .ec-retry{text-decoration:underline;text-underline-offset:4px}
+/* 总览按统计口径分组。同一覆盖期只在两项累计下标一次。 */
+.ihero .hk-pair{grid-column:span 2;display:grid;grid-template-columns:1.08fr 1fr;grid-row:span 3;
+  margin-right:18px;border-right:1px solid var(--card-rule)}
+.ihero .hk-pair .hk{grid-row:span 2;border:0;margin:0;padding-right:18px}
+.ihero .hk-pair em{grid-column:1/-1;font:400 13px/20px var(--wave-sans);color:var(--card-sub);margin-top:8px;font-variant-numeric:tabular-nums}
+.ihero .hk-pair em span{color:inherit}
+.ihero .hk-access{grid-column:span 2;align-self:center}
+.screen[data-nav="issuers"] .hk-access .lock-panel{min-height:0;flex-direction:row;padding:14px 20px;color:var(--card-text)}
+.screen[data-nav="issuers"] .hk-access .lock-panel .lk{width:20px;height:20px;padding:0;background:none;box-shadow:none}
+.screen[data-nav="issuers"] .hk-access .lock-panel .pill{height:34px;margin:0 0 0 auto;font-size:13px}
+.screen[data-nav="issuers"] .ops-gap{margin-inline-start:6px;color:var(--card-sub)}
+.screen[data-nav="issuers"] .ops-grp .ctiles.c4 .kv b small{display:inline;margin-left:5px}
+.screen[data-nav="issuers"] .ops-grp .kv b .ops-count{display:inline;font:inherit;color:inherit;letter-spacing:inherit}
+.ihero .hk-kind{white-space:nowrap}
+.ihero .hkpis:has(.hk-access){grid-template-columns:1fr 1.4fr 1fr 1fr}
+@supports(grid-template-rows:subgrid){
+  .ihero .hk-pair{grid-template-rows:subgrid;grid-template-columns:subgrid}
+  .ihero .hk-access{grid-row:span 3}
+}
+.screen[data-nav="issuers"] .read-actions{display:flex;align-items:center;gap:18px}
+.screen[data-nav="issuers"] .read-actions .pill{height:34px;font-size:13px}
+.screen[data-nav="issuers"] [data-pane-id] .legend{flex-wrap:wrap;gap:6px 12px}
+.screen[data-nav="issuers"] .state-box:has(>.acts:only-child){justify-content:center}
+.screen[data-nav="issuers"] .state-box>.acts:only-child{margin:0}
+main:has(.screen.on[data-nav="issuers"]) + footer .f-bottom{display:none}
 .hk-period,.as-of{white-space:nowrap}
 .ihero .hk .na,.ctiles .kv .na,.mtable .na{color:var(--wave-c-warn);font-size:13px;font-weight:700;letter-spacing:0;white-space:nowrap}
 .ihero .hk b .na,.ctiles .kv b .na{font-size:16px;vertical-align:middle;line-height:1.3}
