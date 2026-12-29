@@ -1,7 +1,7 @@
 """首页（WS-758）页面生成器：写出 P1-首页/src/画面.html 与 parts/ 下的主视觉、代币区片段，由 _shared/build.py 拼装为 P1-首页/首页.html。
 
 源文字为中文；英文界面由 _shared/build.py 按 _shared/译文.json 与本目录 译文.json 生成（默认英文，地址前缀 zh/ 为中文）。
-依据 首页 v2.13（DISC-09）、公共规则 v2.14（DISC-05、DISC-08）。页面数据均为演示数据。
+依据 首页 v2.14（DISC-09）、公共规则 v2.15（DISC-05、DISC-08）。页面数据均为演示数据。
 首页内容对公众与资金方相同：没有融资统计、页面内连接钱包按钮、权限说明与排序说明（PRD 首页 1.2 设计约束）。
 
 画面（data-screen）：
@@ -106,13 +106,14 @@ def hero(chips=True, iss='3', tok='12', val='9,850,000.000001', val_sub='', val_
 # ---------------- 代币区：最多 6 枚，代币列表字段 + 代币符号与标准、资产槽位与链上代币 ID、成功铸造时间 ----------------
 def tcard(t, value_at=''):
     s, iss, net, qty, val, burn, std, slot, tid, minted = t
+    detail = "token" if s == "A" else "token-" + s.lower()
     issuer = {'企业甲（演示）': 'issuer', '企业乙（演示）': 'issuer-b', '企业丙（演示）': 'issuer-c'}[iss]
     slot_row = (f'<div><span>资产槽位 · 链上代币 ID</span><b>{slot} · {tid}</b></div>' if slot
                 else f'<div><span>链上代币 ID</span><b>{tid}</b></div>')
     burn_cls = 'info' if burn == '部分销毁' else 'neutral'
     # 整卡进入代币详情（DISC-09-F03），原发行企业名称单独进入企业页，叠在整卡链接之上（与代币列表卡片相同）
     return f'''<article class="tcard">
-  <a class="tc-cover" href="#/token" aria-label="查看 示例应收代币 {s} 详情"></a>
+  <a class="tc-cover" href="#/{detail}" aria-label="查看 示例应收代币 {s} 详情"></a>
   <div class="t-top">
     <span class="t-ico" aria-hidden="true"><svg class="t-icon" viewBox="0 0 200 200"><use href="#coin"/></svg></span>
     <div class="t-id"><span class="t-name">示例应收代币 {s}</span><a class="t-iss" href="#/{issuer}">{iss}</a></div>

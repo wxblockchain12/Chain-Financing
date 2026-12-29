@@ -177,41 +177,6 @@
     if (e.key === 'Escape' && menu() && !menu().hidden) { closeMenu(); var b = document.querySelector('[data-lang-btn]'); if (b) b.focus(); return; }
     if (e.key === 'Escape' && s && s.dataset.close && s.querySelector('.scrim,.wpop,.viewer,.login-notice')) go(leave(s, s.dataset.close));
   });
-  // 评审稿只有部分对象有独立详情。示例不齐时只能显式选择打开另一份样例。
-  function sampleOnly(link, name, sample) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = link.className + ' sample-only';
-    if (link.hasAttribute('aria-label')) button.setAttribute('aria-label', link.getAttribute('aria-label'));
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.append(...link.childNodes);
-    link.replaceWith(button);
-    button.onclick = function () {
-      var zh = lang() === 'zh', dialog = document.createElement('dialog');
-      dialog.className = 'sample-choice';
-      dialog.setAttribute('aria-label', name);
-      var title = document.createElement('h2'), text = document.createElement('p');
-      var back = document.createElement('button'), open = document.createElement('a');
-      title.textContent = name;
-      text.textContent = zh ? '原型中没有该对象的独立画面。' : 'This prototype has no separate screen for this item.';
-      back.type = 'button'; back.className = 'pill'; back.textContent = zh ? '返回' : 'Back';
-      open.className = 'pill solid';
-      open.textContent = zh ? '查看代币 A 示例' : 'View token A example';
-      open.href = hrefOf(resolve(inLang(sample)));
-      dialog.append(title, text, back, open);
-      document.body.appendChild(dialog);
-      back.onclick = function () { dialog.close(); };
-      dialog.onclose = function () { dialog.remove(); };
-      dialog.showModal();
-    };
-  }
-  function bindSamples() {
-    document.querySelectorAll('.screen[data-nav="home"] .tcard').forEach(function (card) {
-      var token = card.querySelector('.t-name').textContent;
-      var cover = card.querySelector('.tc-cover');
-      if (token !== '示例应收代币 A' && base(cover.hash.slice(2)) === 'token') sampleOnly(cover, token, 'token');
-    });
-  }
   // 从首页进入代币或企业筛选列表时，返回入口跟随来处。分文件链接也带上来处。
   var fromHome = qs.get('from');
   function homeBack(s) {
@@ -251,7 +216,7 @@
     }
     id = s && isModal(s) ? leave(s, id) : resolve(id);
     var href = hrefOf(id);
-    if (s && s.dataset.nav === 'home' && a.matches('.tc-cover,.ec-foot a:not(.ec-retry)') && base(id) !== 'tokens-dd-issuer') {
+    if (s && s.dataset.nav === 'home' && a.matches('.tc-cover,.ec-foot a:not(.ec-retry)')) {
       if (has(id)) fromHome = base(s.dataset.screen);
       else href = href.replace('#/', '&from=' + encodeURIComponent(base(s.dataset.screen)) + '#/');
     }
@@ -312,8 +277,6 @@
   }, true);
   function sync() {
     var s = cur(); if (!s) return;
-    var choice = document.querySelector('dialog.sample-choice[open]');
-    if (choice) choice.close();
     if (!isModal(s)) homeBack(s);
     var nextWho = s.hasAttribute('data-public') ? 'public' : who;
     if (new URLSearchParams(location.search).get('who') !== nextWho) setWho(nextWho);
@@ -368,7 +331,6 @@
     lastControl = null;
   }
   function init() {
-    bindSamples();
     var s = cur();
     setWho(who || (s && whoOf(s.dataset.screen)) || 'public');
     sync();

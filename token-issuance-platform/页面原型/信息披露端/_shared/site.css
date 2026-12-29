@@ -843,12 +843,5 @@ html[data-tview="cards"] .ttable{display:none}
 .hx.full .hx-b{vertical-align:middle}
 .fh{display:block;overflow-wrap:anywhere}
 
-button.sample-only{background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
-.sample-choice{border:0;margin:auto;padding:28px;border-radius:var(--radius-card);box-shadow:var(--wave-card-shadow);color:var(--wave-ink)}
-.sample-choice::backdrop{background:rgb(0 0 0 / 40%)}
-.sample-choice h2{font-size:21px}
-.sample-choice p{margin:12px 0 24px}
-.sample-choice a{margin-left:12px}
-
 /* 等待态已有同名弹窗标题。 */
 .dlg .dh + .wait b{display:none}
