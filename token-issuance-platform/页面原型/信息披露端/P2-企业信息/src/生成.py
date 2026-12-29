@@ -340,9 +340,6 @@ class Snapshot:
     def kind(self):
         return '整月' if self.closed else '月内'
 
-    @property
-    def period_kind(self):
-        return '整月' if self.closed else '12 月（月内）'
 
 def december(projects, requests, loans, principal, paid, interest, outstanding, overdue, settled, disbursed):
     last = dict(proj=projects, dem=requests, loan=loans, prin=principal, rp=paid, ri=interest,
@@ -471,14 +468,11 @@ def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='�
     return (f'<section class="sec">{sec_head("01 · FINANCING", "企业融资月度统计", "", link)}{period}'
             f'<div class="g2">{left}{counts}</div></section>')
 
-OPS_BASIS = f'<span>折算 USD · 月末汇率</span> · <span>{RATE_SRC}</span>'
-
-def ops_meta(x, pending=True):
+def ops_detail_period(x):
     through = '2026-12-31' if x.closed else '2026-12-28'
-    return f'2026-04-01 — {through} (UTC+08:00)' + (' · <span>2027-01 尚未形成</span>' if pending and x.closed else '')
+    return f'2026-04-01 — {through} (UTC+08:00)'
 
 def ops_section(funder=True, x=DAILY, fail=False, lock_href='#/issuer-connect', lock_btn='连接钱包'):
-    meta = '<span>直接交易方</span> · <span>' + ops_meta(x) + '</span>'
     suffix = '-' + x.key if x.key else ''
     if not funder:
         suffix += '-public'
@@ -486,13 +480,12 @@ def ops_section(funder=True, x=DAILY, fail=False, lock_href='#/issuer-connect', 
     if fail:
         return (f'<section class="sec">{sec_head("02 · OPERATIONS", "企业经营月度统计", "")}'
                 + retry_box('issuer') + '</section>')
-    gap = '2026-07 无数据，期间未合计' if funder else '2026-07 无数据'
-    chips = ('<div class="pbar"><span>统计月份</span><span class="pselect">2026-04 — 2026-12</span>'
-             f'<span class="ops-gap">{gap}</span></div>')
+    # 缺月直接留在各图对应的刻度，详细覆盖与折算依据沿用原有明细。
+    chips = f'<div class="pbar"><span>统计月份</span><span class="pselect">{OPS_M[0]} — {OPS_M[-1]}</span></div>'
     last = len(OPS_M) - (1 if x.closed else 2)
     # 折算展示只引用已定稿的整月列，月内汇率口径待定。
     plot_height = 400 if funder else 300
-    cust = (f'<div class="panel" data-panes><div class="chart-h"><b>月度客户数与供应商数</b><span class="unit">2026-04 — 2026-12 · <span>{x.period_kind}</span> · <span data-en="Companies">家</span></span></div>'
+    cust = ('<div class="panel" data-panes><div class="chart-h"><b>月度客户数与供应商数</b><span class="unit" data-en="Companies">家</span></div>'
             '<div class="pbar in" role="group" aria-label="来源单据类型"><span>来源单据类型</span>'
             '<button class="fchip" type="button" aria-pressed="true" data-pane="main">主合同</button>'
             '<button class="fchip" type="button" aria-pressed="false" data-pane="pair">外销订单 · 外采订单</button></div>'
@@ -529,16 +522,16 @@ def ops_section(funder=True, x=DAILY, fail=False, lock_href='#/issuer-connect', 
                 value = '未合计' if x is SPLIT and st == '销售' else f'{cnt(st, -1)}<small>{unit}</small>'
                 return f'<div class="kv"><span>{st}</span><b>{value}</b></div>'
             values = ''.join(count_tile(st, u) for st, u in UNIT.items())
-            heading = '12 月累计' if x is SPLIT else '12 月累计至 28 日'
-            current = f'<div class="ops-grp"><h3>{heading}</h3><div class="ctiles c4">{values}</div></div>'
+            current = f'<div class="ops-grp"><h3>12 月累计</h3><div class="ctiles c4">{values}</div></div>'
             if x is SPLIT:
                 current += '<p class="note">销售 · 主合同 12-27 / 外销订单 12-28 · 其余各项 12-28</p>'
-        left = (f'<div class="panel">{current}<p class="cap">{OPS_M[last]} · <span>整月</span> · {OPS_BASIS}</p>{tiles}'
-                f'<p class="cap">2026-04 — {OPS_M[last]} · 整月</p>'
-                f'{chart}{nr}</div>')
+        # 两组都有发票张数，整月组与金额图使用同一末月，避免将上月金额看成本月金额。
+        month = int(OPS_M[last][-2:])
+        amount_heading = f'<p class="cap"><b>{month} 月</b> · <span>折算 USD</span></p>'
+        left = f'<div class="panel">{current}{amount_heading}{tiles}{chart}{nr}</div>'
     else:
         left = '<div class="panel">' + lock_panel(lock_href, lock_btn) + '</div>'
-    return (f'<section class="sec">{sec_head("02 · OPERATIONS", "企业经营月度统计", meta, link)}{chips}'
+    return (f'<section class="sec">{sec_head("02 · OPERATIONS", "企业经营月度统计", "", link)}{chips}'
             f'<div class="g2">{left}{cust}</div></section>')
 
 def token_section(funder=True, lock_href='#/issuer-connect', lock_btn='连接钱包'):
@@ -872,7 +865,7 @@ def detail_page(kind, funder, back, top='', note='', x=DAILY):
         crumb = '融资统计全部明细'
     else:
         title = '企业经营月度统计 · 全部明细'
-        meta = f'<span>直接交易方</span><span>{ops_meta(x, pending=False)}</span>'
+        meta = f'<span>直接交易方</span><span>{ops_detail_period(x)}</span>'
         table = None
         action = ''
         if funder:
