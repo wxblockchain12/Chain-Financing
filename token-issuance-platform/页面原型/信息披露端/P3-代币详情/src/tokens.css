@@ -1,0 +1,23 @@
+/* Token-specific layout. Keep the shared card, field, table and focus styles. */
+.p3-list [hidden]{display:none!important}
+.p3-list .dd-btn {font-family:inherit;cursor:pointer}
+.p3-list .dd-opts a>span{display:inline-flex;gap:6px;align-items:center}
+.p3-list .tt :is(td,th){padding-inline:8px;white-space:nowrap}
+.p3-list .tt :is(td,th):first-child{position:sticky;left:0;z-index:1;padding-left:16px;background:var(--wave-card);border-right:1px solid var(--wave-line-soft)}
+.p3-list .tt th:first-child{background:var(--sky-ice)}
+.p3-list .tt tr:is(:hover,:focus-within) td:first-child{background:var(--wave-tile)}
+.p3-list .tt .r small{display:block;margin:2px 0 0}
+.p3-list .ttable{scroll-padding-inline-start:200px}
+.p3-list .ttable:focus-visible,.screen[data-nav="tokens"] .tbl-x:focus-visible{outline:2px solid var(--wave-brand);outline-offset:2px}
+.p3-list .p3-old{display:flex;flex-direction:column;gap:4px;align-items:flex-end;margin-top:6px;font-size:12px;font-weight:400;color:var(--wave-copy)}
+.p3-list .t-metrics .flag.stale{margin:5px 0 0;color:var(--wave-c-warn)}
+.p3-list .tcard .p3-old{align-items:flex-start;margin:0}
+.p3-list .tt .p3-old>span:not(.flag){max-width:175px;white-space:normal;text-wrap:balance}
+.p3-list .t-tags{flex-wrap:wrap}
+.p3-list .ld-end{gap:8px}
+.screen[data-nav="tokens"] .flag.stale{gap:0;margin:0 0 0 4px;line-height:20px;letter-spacing:0}
+.screen[data-nav="tokens"] .tsec .state-box{flex-wrap:wrap;gap:12px}
+.screen[data-nav="tokens"] .thead .f small{display:block}
+.screen[data-nav="tokens"] .thead .kv .flag{color:var(--wave-c-warn)}
+.screen[data-nav="tokens"] .th-title .na{font-size:13px}
+@media(prefers-reduced-motion:reduce){.p3-list .tcard:hover{transform:none}.p3-list .tcard{transition:none}}
