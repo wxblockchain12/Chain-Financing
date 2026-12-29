@@ -367,29 +367,39 @@ CLOSED = Snapshot('closed', '2026-12-31', '2027-01-01 12:00', full, True)
 def tag(text):
     return f'<span class="flag stale">{text}</span>'
 
-def principal_note(x):
-    return tag('未更新') + ' 2026-12-30 (UTC) · <span>月内</span>' if x.old_principal else ''
+def as_of(date):
+    return f'<span class="as-of"><span>截至</span> {date} (UTC)</span>'
+
+OLD_PRINCIPAL_DATE = '2026-12-30'
+INCOMPLETE = '<span class="na">不完整</span>'
+UNAVAILABLE = '<span class="na">暂时无法取得</span>'
+
+def principal_note():
+    return (f'<span class="principal-note">{tag("未更新")} <span>月内</span>'
+            f' {as_of(OLD_PRINCIPAL_DATE)}</span>')
 
 def heading_numbers(x, funder):
     data = x.data
-    period = f'{x.period} (UTC)'
+    period = f'<span class="hk-period">{x.period} (UTC)</span><br><span>{x.kind}</span>'
     status = tag('未更新') if x.stale else ''
-    period += f'<br><span>{x.kind}</span>'
-    count, scope = (0, '本端没有该企业的成功发行记录') if x.key == 'd' else (5, '自 2025-09-12 起 · 含已失效、已全部销毁')
+    count, scope = (0, '本端没有该企业的成功发行记录') if x.key == 'd' else (5, '自 2025-09-12 起<br>含已失效、已全部销毁')
     items = [f'<div class="hk"><span>成功发行笔数</span><b>{count}<small>笔</small></b><em>{scope}</em></div>',
-             f'<div class="hk"><span>累计成功融资笔数</span><b>{sum(data["loan"])}<small>笔</small></b><em>{status}{period}</em></div>']
+             f'<div class="hk"><span>累计成功融资笔数{status}</span><b>{sum(data["loan"])}<small>笔</small></b><em>{period}</em></div>']
     if not funder:
         items.extend(f'<div class="hk"><span>{name}</span>{LOCK}<em>登录后查看</em></div>'
                      for name in ['累计成功融资本金', '未偿本金'])
     else:
         principal = f'{money(sum(data["prin"]))}<small>USDT</small>'
-        info = status + period
+        info = period
+        principal_status = status
         if x.old_principal:
-            principal, info = '不完整', principal_note(x)
-        items.append(f'<div class="hk"><span>累计成功融资本金</span><b>{principal}</b><em>{info}</em></div>')
-        od = '暂时无法取得' if x.no_overdue else f'{data["od"][-1][0]} 笔'
-        items.append(f'<div class="hk"><span>未偿本金</span><b>{money(data["out"][-1])}<small>USDT</small></b>'
-                     f'<em>{status}<span>逾期笔数</span> <span>{od}</span><br>{x.through} (UTC) · <span>{x.kind}</span></em></div>')
+            principal = INCOMPLETE
+            principal_status = tag('未更新')
+            info = f'{as_of(OLD_PRINCIPAL_DATE)}<br><span>月内</span>'
+        items.append(f'<div class="hk"><span>累计成功融资本金{principal_status}</span><b>{principal}</b><em>{info}</em></div>')
+        od = UNAVAILABLE if x.no_overdue else f'<strong>{data["od"][-1][0]} 笔</strong>'
+        items.append(f'<div class="hk"><span>未偿本金{status}</span><b>{money(data["out"][-1])}<small>USDT</small></b>'
+                     f'<em>{as_of(x.through)} · <span>{x.kind}</span><br><span>逾期笔数</span> {od}</em></div>')
     return ''.join(items)
 
 def hero(funder=True, x=DAILY, name='企业甲（演示）', av='甲', eyebrow='ISSUER · 原发行企业', fields=None):
@@ -405,7 +415,7 @@ def hero(funder=True, x=DAILY, name='企业甲（演示）', av='甲', eyebrow='
     kpis = heading_numbers(x, funder)
     return (f'<section class="ihero"><div class="ih-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg><div class="ih-id"><span class="i-avatar xl inv" aria-hidden="true">{av}</span>'
             f'<div><span class="eyebrow-d">{eyebrow}</span><h1>{name}</h1></div></div>'
-            f'<span class="ih-time">最近成功取得 {got}{TZ8}</span></div>'
+            f'<span class="ih-time"><span>平台最近成功取得</span><b>{got}{TZ8}</b></span></div>'
             f'<div class="ih-f">{f}</div><div class="hkpis">{kpis}</div></section>')
 
 def sec_head(idx, title, meta, link=''):
@@ -433,19 +443,19 @@ def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='�
     if funder:
         def tile(label, value, unit=''):
             return f'<div class="kv"><span>{label}</span><b>{value}<small>{unit}</small></b></div>'
-        principal = tile('成功融资本金', '不完整') if x.old_principal else tile('成功融资本金', money(sum(f['prin'])), 'USDT')
+        principal = tile('成功融资本金', INCOMPLETE) if x.old_principal else tile('成功融资本金', money(sum(f['prin'])), 'USDT')
         disb = ''.join(f'<b>{money(sum(v))}<small>{c}</small></b>' for c,v in f['disb'].items())
         tiles = ('<p class="cap">期间小计</p><div class="ctiles c4">' + principal
                  + tile('已还本金', money(sum(f['rp'])), 'USDT') + tile('已还利息', money(sum(f['ri'])), 'USDT')
                  + tile('当月结清', sum(f['clr']), '笔') + '</div>'
                  + f'<div class="kv multi"><span>实际放款金额 · 按结算币种</span><div>{disb}</div></div>')
-        od = ('<div class="kv span2"><span>逾期笔数及对应未偿本金</span><br><span>暂时无法取得</span></div>' if x.no_overdue
+        od = (f'<div class="kv span2"><span>逾期笔数及对应未偿本金</span><br>{UNAVAILABLE}</div>' if x.no_overdue
               else tile('逾期笔数', f['od'][-1][0], '笔') + tile('逾期业务未偿本金', money(f['od'][-1][1]), 'USDT'))
         tiles += (f'<p class="cap">{x.through} (UTC) · <span>日末</span></p><div class="ctiles c3">'
                   + tile('未偿本金', money(f['out'][-1]), 'USDT') + od + '</div>')
         chart = ('<div class="chart-box"><div class="chart-h"><b>月度成功融资本金与已还本金</b>'
                  + legend(('成功融资本金', 's1'), ('已还本金', 's2')) + '<span class="unit">USDT</span></div>'
-                 + (f'<p class="note"><span>12 月成功融资本金</span> · {principal_note(x)}</p>' if x.old_principal else '')
+                 + (f'<p class="note"><span>12 月成功融资本金</span> · {principal_note()}</p>' if x.old_principal else '')
                  + bar_chart(x.months, [('成功融资本金', 's1', f['prin']), ('已还本金', 's2', f['rp'])], '成功融资本金与已还本金，按月，单位 USDT', 'USDT') + '</div>')
         left = f'<div class="panel">{tiles}{chart}</div>'
     else:
@@ -688,10 +698,10 @@ def fin_table(funder, x):
             end = '<span class="eom">期末</span>' if total else ''
             principal = money(val(f['prin']))
             if i == -1 and x.old_principal:
-                principal = '不完整' if total else principal + '<br>' + principal_note(x)
+                principal = INCOMPLETE if total else principal + principal_note()
             od = f['od'][i]
             values += [principal, money(val(f['rp'])), money(val(f['ri'])), end + money(f['out'][i]),
-                       end + money(od[1]) if od else '暂时无法取得', end + str(od[0]) if od else '暂时无法取得',
+                       end + money(od[1]) if od else UNAVAILABLE, end + str(od[0]) if od else UNAVAILABLE,
                        val(f['clr']), *[money(val(v)) for v in f['disb'].values()]]
         return ''.join(f'<td>{v}</td>' for v in values)
     rows = []
@@ -701,11 +711,11 @@ def fin_table(funder, x):
         m = x.months[i]
         date, kind = (x.through, x.kind) if i == -1 else (month_end(m), '整月')
         fix = f['fix'].get(len(x.months)+i)
-        note = f'<span class="fix">已更正 · {fix}{TZ8}</span>' if fix else ''
+        note = f'<span class="fix">已更正<br>{fix}{TZ8}</span>' if fix else ''
         if i == -1 and x.no_overdue and funder:
             kind = '部分整月结果'
         if i == -1 and x.stale:
-            kind = tag('未更新') + f'<span>{kind}</span>'
+            kind = f'<span>{kind}</span> ' + tag('未更新')
         rows.append(f'<tr><th class="stick">{m}{note}</th><td>{date}</td><td>{kind}</td>{cells(i)}</tr>')
     foot = f'<tfoot><tr><th class="stick">期间小计</th><td colspan="2">{x.period}</td>{cells(-1, True)}</tr></tfoot>'
     return f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="企业融资月度统计完整表"><table class="mtable"><thead>{head}</thead><tbody>{"".join(rows)}</tbody>{foot}</table></div>'
