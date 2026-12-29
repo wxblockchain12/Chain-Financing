@@ -8,7 +8,7 @@ _shared/build.py 会先运行各模块 src/生成.py 再拼装。
   token / token-funder / token-revert / token-fail / token-repair / token-stale / token-burned / token-missing   代币详情
   token-connect* / token-wallet / token-wallet-stale                      从代币详情连接钱包、当前钱包（复制公共框架画面，背景换成代币详情）
   file-view-bl                                                            底层资产业务文件（提单）原文预览与原件下载
-页面数据均为演示数据。规则、校验与异常分支以 P3-代币详情 v2.10、C-公共规则 v2.14 为准。
+页面数据均为演示数据。规则、校验与异常分支以 P3-代币详情 v2.10、C-公共规则 v2.15 为准。
 公众：单位价值与代币价值可见；发行文件、底层资产业务文件等受限内容统一为一处“权限不足”，不随本币是否有该类记录变化。
 资金方：文件名称与元数据不脱敏，可预览原文、下载原件；地址按链上原值；内部业务编号、交易流水号等只显示后 4 位。
 """

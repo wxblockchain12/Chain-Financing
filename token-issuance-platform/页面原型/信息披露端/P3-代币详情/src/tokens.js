@@ -148,7 +148,10 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!s || !nav?.currentEntry) return;
     const prev = nav.entries()[nav.currentEntry.index - 1];
     const prior = prev?.url && new URL(prev.url);
-    const route = prior?.hash.split('/').pop();
+    // English default pages can have no hash. Identify those by the build's file map.
+    const matchesPage = key => prior && DISC_ROUTES[key] &&
+      new URL(DISC_ROUTES[key], location.href).pathname === prior.pathname;
+    const route = prior?.hash.split('/').pop() || ['home', 'issuers'].find(matchesPage);
     let saved = nav.currentEntry.getState()?.tokenView;
     if (!saved && prior && id(s) === 'token-funder' && route === 'issuer-nonissuer-funder') {
       const from = nav.entries()[prev.index - 1]?.getState()?.tokenView;
@@ -161,8 +164,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (saved.index >= 0) window.addEventListener('load', () => {
         if (current() === s) s.querySelectorAll('.proj')[saved.index]?.scrollIntoView({block:'center'});
       }, {once:true});
-    } else if (prior && id(s).startsWith('tokens') && DISC_ROUTES[route] &&
-               new URL(DISC_ROUTES[route], location.href).pathname === prior.pathname) {
+    } else if ((id(s).startsWith('tokens') || history.state?.fromHome) && matchesPage(route)) {
       sourcePage = {key:prev.key, route, role:prior.searchParams.get('who') || 'public', zh:prior.hash.startsWith('#/zh/')};
     }
   }
@@ -306,7 +308,8 @@ window.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const a = t.closest('a');
-    if (a?.dataset.origin && sourcePage && who() === sourcePage.role && !!lang(s) === sourcePage.zh) {
+    const returningHome = history.state?.fromHome && a?.matches('.back');
+    if ((returningHome || a?.dataset.origin) && sourcePage && who() === sourcePage.role && !!lang(s) === sourcePage.zh) {
       e.preventDefault();
       nav.traverseTo(sourcePage.key);
       return;
