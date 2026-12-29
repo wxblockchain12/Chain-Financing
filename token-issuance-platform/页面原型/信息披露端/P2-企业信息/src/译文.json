@@ -39,21 +39,16 @@
   "已还本金": "Principal repaid",
   "已还利息": "Interest repaid",
   "当月结清": "Settled in month",
-  "月末未偿本金": "Month-end outstanding principal",
-  "月末当前逾期": "Overdue at month-end",
   "月度成功融资本金与已还本金": "Financed principal and principal repaid by month",
   "成功融资本金与已还本金，按月，单位 USDT": "Financed principal and principal repaid, by month, in USDT",
   "企业丁成功融资本金与已还本金，按月，单位 USDT": "企业丁 financed principal and principal repaid, by month, in USDT",
   "月度业务计数": "Monthly counts",
   "笔 · 各项分别统计，不相加": "Each count shown separately, not summed",
-  "成功融资本金、实际放款金额、已还本金与利息、月末未偿本金、月末当前逾期、当月结清": "Financed principal, amount disbursed, principal and interest repaid, month-end outstanding principal, overdue at month-end, settled in month",
   "金额与履约项": "Amounts and repayment items",
   "月份": "Month",
   "月份（UTC）": "Month (UTC)",
   "计数 · 笔": "Counts",
   "记账 · USDT": "Booked · USDT",
-  "月末当前逾期 · 笔": "Overdue at month-end · count",
-  "月末当前逾期 · 未偿本金": "Overdue at month-end · principal",
   "当月结清 · 笔": "Settled in month · count",
   "期末": "Period end",
   "2026-10 的结果已由来源重新提供，显示更正后的值。": "The source re-supplied 2026-10; corrected values are shown.",
@@ -178,9 +173,67 @@
   "客户数（外销订单）与供应商数（外采订单），按月": "Customers (export sales orders) and suppliers (external purchase orders), by month",
   "家 · 客户数取外销订单，供应商数取外采订单 · 按月，不跨月、不跨来源单据类型相加": "Companies · Customers from export sales orders, suppliers from external purchase orders · Monthly, not summed across months or source document types",
   "累计值自 2025-09-12 起 · 时点值 2026-11-30 23:59:59（UTC）": "Cumulative values since 2025-09-12 · Point-in-time values as of 2026-11-30 23:59:59 (UTC)",
-  "自 2025-09-12 起 · 含已失效、已全部销毁": "Since 2025-09-12 · Incl. invalid and fully burned"
+  "自 2025-09-12 起 · 含已失效、已全部销毁": "Since 2025-09-12 · Incl. invalid and fully burned",
+  "12 月成功融资本金未更新，月内值截至 12 月 30 日，未计入累计。逾期数据暂时无法取得。": "December financed principal is not updated. The partial result through Dec 30 is excluded from the total. Overdue data is temporarily unavailable.",
+  "12 月逾期数据暂时无法取得。": "December overdue data is temporarily unavailable.",
+  "2026-07 来源没有该月数据，不形成期间合计。": "No source data for July 2026. Period total unavailable.",
+  "张": "invoices",
+  "成功融资本金、实际放款金额、已还本金与利息、未偿本金、逾期笔数、当月结清": "Financed principal, amount disbursed, principal and interest repaid, outstanding principal, overdue financings and monthly settlements",
+  "整月": "Full month",
+  "整月合计": "Full-month total",
+  "日末": "End of day",
+  "月内": "Partial month",
+  "月内累计": "Month-to-date total",
+  "期间小计": "Period subtotal",
+  "未偿本金": "Outstanding principal",
+  "汇率来源 示例汇率来源（演示） · 1 单位原币折合 USD · USD 按 1 · 月末无公布时取当月此前最近一次": "Demo FX source · USD per unit of currency · USD = 1 · Latest rate within the same month if unavailable at month-end",
+  "累计成功融资笔数": "Total successful financings",
+  "累计成功融资本金": "Total financed principal",
+  "结果类型": "Result type",
+  "统计截至日": "Data through",
+  "融资统计未更新，保留上次披露结果。": "Financing data not updated. Showing the last disclosed results.",
+  "逾期业务未偿本金": "Principal on overdue financings",
+  "逾期笔数": "Overdue financings",
+  "逾期笔数及对应未偿本金": "Overdue financings and related principal",
+  "不完整": "Incomplete",
+  "未更新": "Not updated",
+  "暂时无法取得": "Temporarily unavailable",
+  "2026-04-01 — 2026-12-28 (UTC+08:00) · 2026-12 · 月内": "2026-04-01 — 2026-12-28 (UTC+08:00) · 2026-12 · Partial month",
+  "2026-04-01 — 2026-12-28 (UTC+08:00) · 2026-12 · 月内 · 折算 USD 按月末汇率 · 汇率来源 示例汇率来源（演示）": "2026-04-01 — 2026-12-28 (UTC+08:00) · 2026-12 · Partial month · Converted USD at month-end rates · Demo FX source",
+  "2026-04-01 — 2026-12-31 (UTC+08:00) · 2026-12 · 整月 · 2027-01 尚未形成": "2026-04-01 — 2026-12-31 (UTC+08:00) · 2026-12 · Full month · 2027-01 Not yet available",
+  "2026-04-01 — 2026-12-31 (UTC+08:00) · 2026-12 · 整月 · 2027-01 尚未形成 · 折算 USD 按月末汇率 · 汇率来源 示例汇率来源（演示）": "2026-04-01 — 2026-12-31 (UTC+08:00) · 2026-12 · Full month · 2027-01 Not yet available · Converted USD at month-end rates · Demo FX source",
+  "销售笔数未合计。主合同截至 12 月 27 日，外销订单截至 12 月 28 日。": "Sales counts are not combined. Main contracts through Dec 27, export orders through Dec 28.",
+  "来源单据类型：12 月主合同截至 2026-12-27，外销订单截至 2026-12-28 · 金额为原币": "December · Main contracts through 2026-12-27 · Export orders through 2026-12-28 · Original currencies",
+  "分来源": "By source",
+  "部分整月结果": "Partial confirmation",
+  "12 月成功融资本金": "December financed principal",
+  "UTC · 2026-06-01 — 2026-12-31 · 2026-12 · 部分整月结果 · 2027-01 尚未形成": "UTC · 2026-06-01 — 2026-12-31 · December partially confirmed · 2027-01 Not yet available"
  },
  "patterns": [
+  [
+   "([0-9 —.-]+) · 整月",
+   "\\1 · Full month"
+  ],
+  [
+   "([0-9-]+) · 月内",
+   "\\1 · Partial month"
+  ],
+  [
+   "(UTC · [0-9 —.-]+ · [0-9-]+) · 月内 · 未更新",
+   "\\1 · Partial month · Not updated"
+  ],
+  [
+   "(UTC · [0-9 —.-]+ · [0-9-]+) · 月内",
+   "\\1 · Partial month"
+  ],
+  [
+   "(UTC · [0-9 —.-]+ · [0-9-]+) · 整月",
+   "\\1 · Full month"
+  ],
+  [
+   "(UTC · [0-9 —.-]+ · [0-9-]+) · 整月 · 2027-01 尚未形成",
+   "\\1 · Full month · 2027-01 Not yet available"
+  ],
   [
    "^本企业与直接交易方 · 按单据日期所属自然月（(UTC[^）]*)）· 覆盖 (\\S+) — (\\S+)$",
    "This company and its direct counterparties · By document-date calendar month (\\1) · Coverage \\2 — \\3"
@@ -230,10 +283,6 @@
    "\\1 — \\2 (UTC) ▾"
   ],
   [
-   "^月末未偿本金 · (\\S+)$",
-   "Outstanding principal · \\1"
-  ],
-  [
    "^(\\d+) (笔|条|张)$",
    "\\1"
   ],
@@ -248,10 +297,6 @@
   [
    "^覆盖 (\\S+) — (\\S+)$",
    "Coverage \\1 — \\2"
-  ],
-  [
-   "^月末当前逾期 (\\d+) 笔$",
-   "Overdue at month-end: \\1"
   ],
   [
    "^更正 (.+)$",
@@ -276,10 +321,6 @@
   [
    "^合计 (\\S+) — (\\S+)$",
    "Total \\1 — \\2"
-  ],
-  [
-   "^期间小计 (\\S+) — (\\S+)（UTC）· 月末值取 (\\S+)$",
-   "Period subtotal \\1 — \\2 (UTC) · Month-end values as of \\3"
   ],
   [
    "^按 UTC 自然月 · 覆盖 (\\S+) — (\\S+)$",

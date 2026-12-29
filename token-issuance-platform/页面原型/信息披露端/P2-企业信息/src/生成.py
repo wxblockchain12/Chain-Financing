@@ -5,13 +5,15 @@
 
 画面（data-screen）：
   issuers / issuers-empty / issuers-fail                       发行企业列表
-  issuer / issuer-funder / issuer-revert / issuer-stale / issuer-fail / issuer-empty / issuer-missing / issuer-nonissuer-funder   企业页
+  issuer / issuer-funder / issuer-revert / issuer-{split,stale,partial,repair,closed} 等企业页，见 README 画面清单
   issuer-connect* / issuer-wallet / issuer-wallet-stale         从企业页连接钱包、当前钱包（由 _shared/公共框架.html 的同名画面复制，背景换成企业页）
   fin-detail / fin-detail-public / fin-detail-revert            企业融资月度统计 · 完整月度统计表
   ops-detail / ops-detail-public / detail-fail                  企业经营月度统计 · 完整月度统计表、明细读取失败
-页面数据均为演示数据。规则、校验与异常分支以 PRD v2.3 P2-企业信息 为准（提交 b7750387）。
+页面数据均为演示数据。规则、校验与异常分支以 PRD v2.11 P2-企业信息 为准。
 """
 import pathlib, re
+from dataclasses import dataclass
+from calendar import monthrange
 
 SRC = pathlib.Path(__file__).resolve().parent            # 本模块 src/
 SHARED = SRC.parent.parent / '_shared'
@@ -32,7 +34,6 @@ FIN = {
     'out':    [300000, 240000, 120000, 590000, 440000, 1040000],  # 月末未偿本金
     'od':     [(0, 0), (0, 0), (0, 0), (0, 0), (1, 90000), (0, 0)],  # 月末当前逾期（笔，未偿本金）
     'clr':    [0, 0, 0, 1, 0, 0],          # 当月结清
-    'gen':    ['2026-07-01 10:00', '2026-08-01 10:00', '2026-09-01 10:00', '2026-10-01 10:00', '2026-11-01 10:00', '2026-12-01 10:00'],
     'fix':    {4: '2026-11-20 11:00'},     # 2026-10 来源重新提供
 }
 
@@ -81,6 +82,26 @@ RATES = {'2026-04': {'CNY': (0.13812, '2026-04-30'), 'NGN': (0.000652, '2026-04-
          '2026-10': {'CNY': (0.13902, '2026-10-30'), 'NGN': (0.000659, '2026-10-30')},   # 10-31 为周六
          '2026-11': {'CNY': (0.13889, '2026-11-30'), 'NGN': (0.000664, '2026-11-30')}}
 
+# 12 月单据原币、笔数及往来方。月内与整月样例的原币相同，整月才有已确认的月末汇率。
+OPS_M.append('2026-12')
+for stat, entries in {
+    '销售发票': [(3, 315000, 80000, None)],
+    '销售回款': [(None, 310000, None, None), (None, 50000)],
+    '销售': [(4, 350000, 80000, None), (1, 55000)],
+    '采购发票': [(2, 205000, 20000), (1, 24000)],
+    '采购付款': [(None, 208000), (None, 24000)],
+    '采购': [(3, 245000, 20000), (1, 24000)],
+}.items():
+    for (_, counts, amounts), (number, *values) in zip(OPS[stat], entries):
+        if counts is not None:
+            counts.append(number)
+        for col, amount in zip(amounts.values(), values, strict=True):
+            col.append(amount)
+for cols, values in zip(CUST.values(), [(4,1), (3,1)]):
+    for (_, col), count in zip(cols, values):
+        col.append(count)
+RATES['2026-12'] = {'CNY': (0.139, '2026-12-31'), 'NGN': (0.000668, '2026-12-31')}
+
 def conv(stat, i):
     """某统计项某月的折算 USD：数值；GAP；('norate', [币种])。各币种原币合计 × 当月汇率后相加，最后取舍一次（6 位小数）。"""
     m = OPS_M[i]
@@ -107,11 +128,10 @@ def conv(stat, i):
 
 def cnt(stat, i):   # 某统计项某月跨来源单据类型的笔数／张数（不适用不计）
     return sum(row[1][i] for row in OPS[stat] if row[1] not in (NA, None))
-OPS_GEN = ['2026-05-02 09:00', '2026-06-02 09:00', '2026-07-02 09:00', None, '2026-09-02 09:00', '2026-10-02 09:00', '2026-11-02 09:00', '2026-12-02 09:00']
 
 WALLET = '0x8A…3F21'
-SYNC_OK = '2026-12-10 09:00'
-SYNC_OLD = '2026-12-09 09:00'
+SYNC_OK = '2026-12-29 10:00'
+SYNC_OLD = '2026-12-28 10:00'
 TZ8 = '（UTC+08:00）'
 
 # ======================= 小工具 =======================
@@ -279,7 +299,7 @@ def mini_counts(months, items):
                 cols.append(f'<div class="mc-col"><i style="height:2px" class="z" title="{m} · {name} 0"></i><em>0</em><span>{m[5:]}</span></div>')
             else:
                 cols.append(f'<div class="mc-col"><i style="height:{max(8, round(46 * v / mx))}px" title="{m} · {name} {v}"></i><em>{v}</em><span>{m[5:]}</span></div>')
-        out.append(f'<div class="mc"><div class="mc-h"><span>{name}</span><b>{sum(vs)}</b></div><div class="mc-bars">{"".join(cols)}</div></div>')
+        out.append(f'<div class="mc"><div class="mc-h"><span>{name}</span><b>{sum(vs)}</b></div><div class="mc-bars" style="grid-template-columns:repeat({len(months)},1fr)">{"".join(cols)}</div></div>')
     out.append('</div>')
     return ''.join(out)
 
@@ -287,12 +307,94 @@ def legend(*items):
     return '<div class="legend">' + ''.join(f'<span><i class="sw {c}"></i>{n}</span>' for n, c in items) + '</div>'
 
 # ======================= 企业页片段 =======================
-FIN_RANGE = f'{FIN_M[0]} — {FIN_M[-1]}'
-OPS_RANGE = f'{OPS_M[0]} — {OPS_M[-1]}'
+# 来源快照。每列仅保留每月一个结果，余额和逾期由来源直接给出。
+def month_end(month):
+    y, m = map(int, month.split('-'))
+    return f'{month}-{monthrange(y, m)[1]}'
 
-def hero(funder=True, stale_fin=False, name='企业甲（演示）', av='甲', eyebrow='ISSUER · 原发行企业', fields=None, kpis=None, got=None):
-    # 企业页整页只标一个最近成功取得时间，取值方式与首页相同（DISC-06-A49）：取各项中最早的一个；未更新时回到较早的时间
-    got = got or (SYNC_OLD if stale_fin else SYNC_OK)
+@dataclass(frozen=True)
+class Snapshot:
+    key: str
+    through: str
+    retrieved: str
+    data: dict
+    closed: bool = False
+    old_principal: bool = False
+    no_overdue: bool = False
+    stale: bool = False
+
+    @property
+    def months(self):
+        return FIN_M if self.key == 'd' else FIN_M + ['2026-12']
+
+    @property
+    def period(self):
+        return f'{self.months[0]}-01 — {self.through}'
+
+    @property
+    def kind(self):
+        return '整月' if self.closed else '月内'
+
+    def meta(self, funder):
+        status = f'{self.months[-1]} · {self.kind}'
+        if self.stale:
+            status += ' · 未更新'
+        if funder and self.no_overdue:
+            status = '2026-12 · 部分整月结果'
+        if self.closed and self.key != 'd':
+            status += ' · 2027-01 尚未形成'
+        return f'UTC · {self.period} · {status}'
+
+def december(projects, requests, loans, principal, paid, interest, outstanding, overdue, settled, disbursed):
+    last = dict(proj=projects, dem=requests, loan=loans, prin=principal, rp=paid, ri=interest,
+                out=outstanding, od=overdue, clr=settled)
+    return {**{k: FIN[k] + [v] for k, v in last.items()}, 'fix': FIN['fix'],
+            'disb': {k: v + [disbursed if k == 'USDT' else 0] for k, v in FIN['disb'].items()}}
+
+# 付清逾期利息前后，未偿本金保持不变。月初成功融资本金、逾期分别恢复。
+prior = december(0, 0, 1, 120000, 0, 0, 1160000, (1, 120000), 0, 120000)
+today = december(0, 0, 1, 120000, 0, 360, 1160000, (0, 0), 0, 120000)
+full = december(0, 0, 2, 200000, 120000, 360, 1120000, (0, 0), 1, 200000)
+partial = {**full, 'od': FIN['od'] + [None]}
+DAILY = Snapshot('', '2026-12-28', SYNC_OK, today)
+SPLIT = Snapshot("split", "2026-12-28", SYNC_OK, today)
+OLD = Snapshot('stale', '2026-12-27', SYNC_OLD, prior, stale=True)
+PART = Snapshot('partial', '2026-12-31', '2026-12-31 10:00',
+                {**partial, 'prin': today['prin']}, True, old_principal=True, no_overdue=True)
+REPAIR = Snapshot('repair', '2026-12-31', '2027-01-01 11:00', partial, True, no_overdue=True)
+CLOSED = Snapshot('closed', '2026-12-31', '2027-01-01 12:00', full, True)
+
+def tag(text):
+    return f'<span class="flag stale">{text}</span>'
+
+def principal_note(x):
+    return tag('未更新') + ' 2026-12-30 (UTC) · <span>月内</span>' if x.old_principal else ''
+
+def heading_numbers(x, funder):
+    data = x.data
+    period = f'{x.period} (UTC)'
+    status = tag('未更新') if x.stale else ''
+    period += f'<br><span>{x.kind}</span>'
+    count, scope = (0, '本端没有该企业的成功发行记录') if x.key == 'd' else (5, '自 2025-09-12 起 · 含已失效、已全部销毁')
+    items = [f'<div class="hk"><span>成功发行笔数</span><b>{count}<small>笔</small></b><em>{scope}</em></div>',
+             f'<div class="hk"><span>累计成功融资笔数</span><b>{sum(data["loan"])}<small>笔</small></b><em>{status}{period}</em></div>']
+    if not funder:
+        items.extend(f'<div class="hk"><span>{name}</span>{LOCK}<em>登录后查看</em></div>'
+                     for name in ['累计成功融资本金', '未偿本金'])
+    else:
+        principal = f'{money(sum(data["prin"]))}<small>USDT</small>'
+        info = status + period
+        if x.old_principal:
+            principal, info = '不完整', principal_note(x)
+        items.append(f'<div class="hk"><span>累计成功融资本金</span><b>{principal}</b><em>{info}</em></div>')
+        od = '暂时无法取得' if x.no_overdue else f'{data["od"][-1][0]} 笔'
+        items.append(f'<div class="hk"><span>未偿本金</span><b>{money(data["out"][-1])}<small>USDT</small></b>'
+                     f'<em>{status}<span>逾期笔数</span> <span>{od}</span><br>{x.through} (UTC) · <span>{x.kind}</span></em></div>')
+    return ''.join(items)
+
+def hero(funder=True, x=DAILY, name='企业甲（演示）', av='甲', eyebrow='ISSUER · 原发行企业', fields=None):
+    # 企业页整页只标一个最近成功取得时间，按企业信息 DISC-06-A49：取各项中最早的一个；未更新时回到较早的时间
+    got = '2027-01-01 10:00' if not funder and x.old_principal else x.retrieved
     if fields is None:
         fields = [('英文名称', 'Enterprise A (Demo) Limited'), ('注册国家或地区', '中国香港'),
                   ('注册地址', '香港中环示例道 1 号示例大厦 18 楼（演示）')]   # 州／省来源未提供，不展示
@@ -300,17 +402,7 @@ def hero(funder=True, stale_fin=False, name='企业甲（演示）', av='甲', e
             fields += [('企业编号', '<span class="mask">********3821</span>'), ('企业登记号码', '<span class="mask">*****5521</span>'),
                        ('业务角色', '债权人')]
     f = ''.join(f'<div><span>{k}</span><b>{v}</b></div>' for k, v in fields)
-    if kpis is None:
-        old = f'<span class="flag stale">未更新</span> ' if stale_fin else ''
-        k = [f'<div class="hk"><span>成功发行笔数</span><b>5<small>笔</small></b><em>自 2025-09-12 起 · 含已失效、已全部销毁</em></div>',
-             f'<div class="hk"><span>成功融资笔数</span><b>{sum(FIN["loan"])}<small>笔</small></b><em>{old}{FIN_RANGE}{"" if stale_fin else "（UTC）"}</em></div>']
-        if funder:
-            k += [f'<div class="hk"><span>成功融资本金</span><b>{money(sum(FIN["prin"]))}<small>USDT</small></b><em>{old}{FIN_RANGE}{"" if stale_fin else "（UTC）"}</em></div>',
-                  f'<div class="hk"><span>月末未偿本金 · {FIN_M[-1]}</span><b>{money(FIN["out"][-1])}<small>USDT</small></b><em>{old}月末当前逾期 {FIN["od"][-1][0]} 笔</em></div>']
-        else:
-            k += [f'<div class="hk"><span>成功融资本金</span>{LOCK.replace("<b class=", "<b class=", 1)}<em>{FIN_RANGE}（UTC）</em></div>',
-                  f'<div class="hk"><span>月末未偿本金 · {FIN_M[-1]}</span>{LOCK}<em>登录后查看</em></div>']
-        kpis = ''.join(k)
+    kpis = heading_numbers(x, funder)
     return (f'<section class="ihero"><div class="ih-top"><svg class="issuer-art" aria-hidden="true"><use href="#issuer-wave"/></svg><div class="ih-id"><span class="i-avatar xl inv" aria-hidden="true">{av}</span>'
             f'<div><span class="eyebrow-d">{eyebrow}</span><h1>{name}</h1></div></div>'
             f'<span class="ih-time">最近成功取得 {got}{TZ8}</span></div>'
@@ -320,47 +412,66 @@ def sec_head(idx, title, meta, link=''):
     meta = f'<p class="sec-meta">{meta}</p>' if meta else ''
     return (f'<div class="sec-t"><div><span class="idx">{idx}</span><h2>{title}</h2>{meta}</div>{link}</div>')
 
-def fin_section(funder=True, stale=False, href_detail='#/fin-detail', lock_href='#/issuer-connect', lock_btn='连接钱包'):
-    meta = f'按 UTC 自然月 · 覆盖 {FIN_RANGE}'
-    if stale:   # 整页只标一个最近成功取得时间（页头）；未更新的分区只标“未更新”
-        meta = f'按 UTC 自然月 · 覆盖 {FIN_RANGE} · <span class="flag stale">未更新</span>'
-    link = f'<a class="link" href="{href_detail}">查看全部明细 →</a>'
-    period = f'<div class="pbar"><span>统计月份</span><span class="pselect">{FIN_RANGE}（UTC）</span></div>'
-    counts = (f'<div class="panel"><div class="chart-h"><b>月度业务计数</b><span class="unit">笔 · 各项分别统计，不相加</span></div>'
-              + mini_counts(FIN_M, [('已成立项目数', FIN['proj']), ('已发布需求数', FIN['dem']), ('成功融资笔数', FIN['loan'])]) + '</div>')
+def fin_notice(x):
+    if x.old_principal:
+        return '12 月成功融资本金未更新，月内值截至 12 月 30 日，未计入累计。逾期数据暂时无法取得。'
+    if x.no_overdue:
+        return '12 月逾期数据暂时无法取得。'
+    if x.stale:
+        return '融资统计未更新，保留上次披露结果。'
+    return ''
+
+def fin_section(funder=True, x=DAILY, lock_href='#/issuer-connect', lock_btn='连接钱包'):
+    f = x.data
+    detail = 'fin-detail' + ('-' + x.key if x.key else '')
+    if not funder:
+        detail += '-public'
+    link = f'<a class="link" href="#/{detail}">查看全部明细 →</a>'
+    period = f'<div class="pbar"><span>统计月份</span><span class="pselect">{x.months[0]} — {x.months[-1]} (UTC)</span></div>'
+    counts = ('<div class="panel"><div class="chart-h"><b>月度业务计数</b><span class="unit">笔 · 各项分别统计，不相加</span></div>'
+              + mini_counts(x.months, [('已成立项目数', f['proj']), ('已发布需求数', f['dem']), ('成功融资笔数', f['loan'])]) + '</div>')
     if funder:
-        od_n, od_a = FIN['od'][-1]
-        disb = ''.join(f'<b>{money(sum(v))}<small>{c}</small></b>' for c, v in FIN['disb'].items())
-        tiles = (f'<p class="cap">期间小计 {FIN_RANGE}（UTC）· 月末值取 {FIN_M[-1]}</p><div class="ctiles c4">'
-                 f'<div class="kv"><span>成功融资本金</span><b>{money(sum(FIN["prin"]))}<small>USDT</small></b></div>'
-                 f'<div class="kv"><span>已还本金</span><b>{money(sum(FIN["rp"]))}<small>USDT</small></b></div>'
-                 f'<div class="kv"><span>已还利息</span><b>{money(sum(FIN["ri"]))}<small>USDT</small></b></div>'
-                 f'<div class="kv"><span>当月结清</span><b>{sum(FIN["clr"])} 笔</b></div>'
-                 f'<div class="kv"><span>月末未偿本金</span><b>{money(FIN["out"][-1])}<small>USDT</small></b></div>'
-                 f'<div class="kv"><span>月末当前逾期</span><b>{od_n} 笔<small>{money(od_a)} USDT</small></b></div>'
-                 f'<div class="kv multi span2"><span>实际放款金额 · 按结算币种</span><div>{disb}</div></div></div>')
-        chart = (f'<div class="chart-box"><div class="chart-h"><b>月度成功融资本金与已还本金</b>'
+        def tile(label, value, unit=''):
+            return f'<div class="kv"><span>{label}</span><b>{value}<small>{unit}</small></b></div>'
+        principal = tile('成功融资本金', '不完整') if x.old_principal else tile('成功融资本金', money(sum(f['prin'])), 'USDT')
+        disb = ''.join(f'<b>{money(sum(v))}<small>{c}</small></b>' for c,v in f['disb'].items())
+        tiles = ('<p class="cap">期间小计</p><div class="ctiles c4">' + principal
+                 + tile('已还本金', money(sum(f['rp'])), 'USDT') + tile('已还利息', money(sum(f['ri'])), 'USDT')
+                 + tile('当月结清', sum(f['clr']), '笔') + '</div>'
+                 + f'<div class="kv multi"><span>实际放款金额 · 按结算币种</span><div>{disb}</div></div>')
+        od = ('<div class="kv span2"><span>逾期笔数及对应未偿本金</span><br><span>暂时无法取得</span></div>' if x.no_overdue
+              else tile('逾期笔数', f['od'][-1][0], '笔') + tile('逾期业务未偿本金', money(f['od'][-1][1]), 'USDT'))
+        tiles += (f'<p class="cap">{x.through} (UTC) · <span>日末</span></p><div class="ctiles c3">'
+                  + tile('未偿本金', money(f['out'][-1]), 'USDT') + od + '</div>')
+        chart = ('<div class="chart-box"><div class="chart-h"><b>月度成功融资本金与已还本金</b>'
                  + legend(('成功融资本金', 's1'), ('已还本金', 's2')) + '<span class="unit">USDT</span></div>'
-                 + bar_chart(FIN_M, [('成功融资本金', 's1', FIN['prin']), ('已还本金', 's2', FIN['rp'])], '成功融资本金与已还本金，按月，单位 USDT', 'USDT') + '</div>')
+                 + (f'<p class="note"><span>12 月成功融资本金</span> · {principal_note(x)}</p>' if x.old_principal else '')
+                 + bar_chart(x.months, [('成功融资本金', 's1', f['prin']), ('已还本金', 's2', f['rp'])], '成功融资本金与已还本金，按月，单位 USDT', 'USDT') + '</div>')
         left = f'<div class="panel">{tiles}{chart}</div>'
     else:
-        left = '<div class="panel">' + lock_panel('成功融资本金、实际放款金额、已还本金与利息、月末未偿本金、月末当前逾期、当月结清', lock_href, lock_btn) + '</div>'
-    return (f'<section class="sec" id="">{sec_head("01 · FINANCING", "企业融资月度统计", meta, link)}{period}'
-            f'<div class="g2">{left}{counts}</div></section>').replace(' id=""', '')
+        left = '<div class="panel">' + lock_panel('成功融资本金、实际放款金额、已还本金与利息、未偿本金、逾期笔数、当月结清', lock_href, lock_btn) + '</div>'
+    meta = x.meta(funder)
+    return (f'<section class="sec">{sec_head("01 · FINANCING", "企业融资月度统计", meta, link)}{period}'
+            f'<div class="g2">{left}{counts}</div></section>')
 
 OPS_BASIS = f'折算 USD 按月末汇率 · 汇率来源 {RATE_SRC}'
 
-def ops_section(funder=True, fail=False, lock_href='#/issuer-connect', lock_btn='连接钱包'):
-    meta = f'本企业与直接交易方 · 按单据日期所属自然月（UTC+08:00）· 覆盖 {OPS_RANGE}'
-    if funder:
-        meta += f' · {OPS_BASIS}'
-    link = '<a class="link" href="#/ops-detail{}">查看全部明细 →</a>'.format('' if funder else '-public')
+def ops_meta(x):
+    through = '2026-12-31' if x.closed else '2026-12-28'
+    return f'2026-04-01 — {through} (UTC+08:00) · 2026-12 · {x.kind}' + (' · 2027-01 尚未形成' if x.closed else '')
+
+def ops_section(funder=True, x=DAILY, fail=False, lock_href='#/issuer-connect', lock_btn='连接钱包'):
+    meta = '<span>本企业与直接交易方</span> · <span>按单据日期所属自然月（UTC+08:00）</span><br>' + ops_meta(x) + (f' · {OPS_BASIS}' if funder else '')
+    suffix = '-' + x.key if x.key else ''
+    if not funder:
+        suffix += '-public'
+    link = f'<a class="link" href="#/ops-detail{suffix}">查看全部明细 →</a>'
     if fail:
         return (f'<section class="sec">{sec_head("02 · OPERATIONS", "企业经营月度统计", "本企业与直接交易方")}'
                 + state_box('经营统计暂时无法取得', '本次读取未成功，可重新读取。', '<button class="pill solid" type="button">重新读取</button>') + '</section>')
-    chips = f'<div class="pbar"><span>统计月份</span><span class="pselect">{OPS_RANGE}</span></div>'
-    last = len(OPS_M) - 1
-    # 资金方左列含发票统计，折线图利用原数量表的位置，公众视图维持紧凑高度。
+    chips = f'<div class="pbar"><span>统计月份</span><span class="pselect">2026-04 — 2026-12</span></div>'
+    last = len(OPS_M) - (1 if x.closed else 2)
+    # 折算展示只引用已定稿的整月列，月内汇率口径待定。
     plot_height = 400 if funder else 300
     cust = (f'<div class="panel" data-panes><div class="chart-h"><b>月度客户数与供应商数</b>' + legend(('客户数', 's1'), ('供应商数', 's2')) + '</div>'
             '<div class="pbar in" role="group" aria-label="来源单据类型"><span>来源单据类型</span>'
@@ -385,16 +496,26 @@ def ops_section(funder=True, fail=False, lock_href='#/issuer-connect', lock_btn=
             else:
                 body = f'<b>{amt}</b>'
             return f'<div class="kv{" core" if core else ""}"><span>{stat}</span>{body}</div>'
-        tiles = ''.join(f'<div class="ops-grp"><h3>{g} <small>{OPS_M[last]} · 跨来源单据类型</small></h3><div class="ctiles c3">'
+        tiles = ''.join(f'<div class="ops-grp"><h3>{g} <small>{OPS_M[last]} · 整月</small></h3><div class="ctiles c3">'
                         + ''.join(tile(st, k == 0) for k, st in enumerate(items)) + '</div></div>' for g, items in OPS_GROUPS)
-        si = [conv('销售发票', i) for i in range(len(OPS_M))]
-        pi = [conv('采购发票', i) for i in range(len(OPS_M))]
+        si = [conv('销售发票', i) for i in range(last + 1)]
+        pi = [conv('采购发票', i) for i in range(last + 1)]
         miss = [(OPS_M[i], v[1]) for i, v in enumerate(si) if isinstance(v, tuple)]
         chart = (f'<div class="chart-box"><div class="chart-h"><b>月度销售发票与采购发票金额</b>' + legend(('销售发票', 's1'), ('采购发票', 's2'))
                  + '<span class="unit">折算 USD</span></div>'
-                 + bar_chart(OPS_M, [('销售发票', 's1', si), ('采购发票', 's2', pi)], '销售发票与采购发票金额，按月，单位 折算 USD', '折算 USD', fmt=usd) + '</div>')
+                 + bar_chart(OPS_M[:last+1], [('销售发票', 's1', si), ('采购发票', 's2', pi)], '销售发票与采购发票金额，按月，单位 折算 USD', '折算 USD', fmt=usd) + '</div>')
         nr = ''.join(f'<p class="note">{m} 销售发票缺少 {"、".join(c)} 汇率，该月不形成折算 USD；原币见全部明细。</p>' for m, c in miss)
-        left = (f'<div class="panel">{tiles}<p class="note">各项为同一统计项全部来源单据类型的合计，金额为折算 USD；所选月份含无数据月份（2026-07），不形成期间合计，上方为最近月份的值。</p>'
+        current = ''
+        if not x.closed:
+            def count_tile(st, unit):
+                value = '不完整' if x is SPLIT and st == '销售' else f'{cnt(st, -1)}<small>{unit}</small>'
+                return f'<div class="kv"><span>{st}</span><b>{value}</b></div>'
+            values = ''.join(count_tile(st, u) for st, u in UNIT.items())
+            current = f'<div class="ops-grp"><h3>月内累计 <small>2026-12-01 — 2026-12-28 (UTC+08:00)</small></h3><div class="ctiles c4">{values}</div></div>'
+            if x is SPLIT:
+                current += '<p class="note">销售笔数未合计。主合同截至 12 月 27 日，外销订单截至 12 月 28 日。</p>'
+        left = (f'<div class="panel">{current}{tiles}<p class="note">2026-07 来源没有该月数据，不形成期间合计。</p>'
+                f'<p class="cap">2026-04 — {OPS_M[last]} · 整月</p>'
                 f'{chart}{nr}</div>')
     else:
         left = '<div class="panel">' + lock_panel('销售发票与采购发票的张数与金额，回款与付款金额，销售与采购的笔数与金额', lock_href, lock_btn) + '</div>'
@@ -473,25 +594,37 @@ S.append(screen('issuers-fail', '发行企业列表', '读取失败（代表性�
                      + state_box('发行企业暂时无法取得', '本次读取未成功，可重新读取。', '<button class="pill solid" type="button">重新读取</button>'), [])))
 
 # ======================= 企业页 =======================
-def issuer_body(funder, **kw):
-    return (hero(funder=funder, stale_fin=kw.get('stale', False))
-            + fin_section(funder, stale=kw.get('stale', False), href_detail='#/fin-detail' if funder else '#/fin-detail-public',
-                          lock_href=kw.get('lock_href', '#/issuer-connect'), lock_btn=kw.get('lock_btn', '连接钱包'))
-            + ops_section(funder, fail=kw.get('fail', False), lock_href=kw.get('lock_href', '#/issuer-connect'), lock_btn=kw.get('lock_btn', '连接钱包'))
-            + token_section(funder, lock_href=kw.get('lock_href', '#/issuer-connect'), lock_btn=kw.get('lock_btn', '连接钱包')))
+def issuer_body(funder, x=DAILY, **kw):
+    controls = dict(lock_href=kw.get('lock_href', '#/issuer-connect'), lock_btn=kw.get('lock_btn', '连接钱包'))
+    return (hero(funder=funder, x=x)
+            + fin_section(funder, x, **controls)
+            + ops_section(funder, x, fail=kw.get('fail', False), **controls)
+            + token_section(funder, **controls))
 
 S.append(screen('issuer', '企业页', '默认 · 公众', page(issuer_body(False), ISSUER_CRUMB), connect='issuer-connect'))
 S.append(screen('issuer-funder', '企业页', '已连接 · 可查看全部', page(issuer_body(True), ISSUER_CRUMB),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
 revert = (f'<div class="revert" role="status">{ic("i-alert")}<span><b>暂时无法确认可查看的内容，现在仅显示公开内容。</b>'
-          f'身份资料最近成功取得 {SYNC_OLD}{TZ8}。</span><a class="pill" href="#/issuer-wallet-stale">查看当前身份</a></div>')
+          f'身份资料最近成功取得 2026-12-09 09:00{TZ8}。</span><a class="pill" href="#/issuer-wallet-stale">查看当前身份</a></div>')
 S.append(screen('issuer-revert', '企业页', '暂时无法确认可查看的内容 · 仅显示公开内容',
                 page(revert + issuer_body(False, lock_href='#/issuer-wallet-stale', lock_btn='查看当前身份'), ISSUER_CRUMB),
                 wallet=WALLET, wallet_panel='issuer-wallet-stale'))
-stale = (f'<div class="stale"><b>数据未更新</b><span>企业融资月度统计本次同步未成功，以下融资数据为上次成功取得的结果。</span>'
-         '<button class="pill" type="button">重新读取</button></div>')
-S.append(screen('issuer-stale', '企业页', '数据未更新 · 融资统计保留旧值', page(stale + issuer_body(True, stale=True), ISSUER_CRUMB),
-                wallet=WALLET, wallet_panel='issuer-wallet'))
+STAGES = [(SPLIT, '经营 · 来源截至日不同'), (OLD, '融资未更新 · 付息前'), (PART, '跨月 · 部分失败'), (REPAIR, '跨月 · 本金已恢复'), (CLOSED, '跨月 · 整月已确认')]
+def retry(x):
+    target = {'stale':'issuer-funder', 'partial':'issuer-repair', 'repair':'issuer-closed'}
+    if not fin_notice(x):
+        return ''
+    return (f'<div class="stale"><span>{fin_notice(x)}</span>'
+            f'<a class="pill" href="#/{target[x.key]}">重新读取</a></div>')
+
+for x, label in STAGES:
+    S.append(screen('issuer-' + x.key, '企业页', label, page(retry(x) + issuer_body(True, x), ISSUER_CRUMB),
+                    wallet=WALLET, wallet_panel='issuer-wallet'))
+    # 权限变化不切换统计期间。受限项失败和旧值不出现在公开画面。
+    if x.closed or x.stale:
+        sid = 'issuer-' + x.key + '-public'
+        S.append(screen(sid, '企业页', label + ' · 资格变化',
+                        page(issuer_body(False, x), ISSUER_CRUMB), connect='issuer-connect'))
 S.append(screen('issuer-fail', '企业页', '读取失败 · 经营统计暂时无法取得（代表性异常）', page(issuer_body(True, fail=True), ISSUER_CRUMB),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
 S.append(screen('issuer-empty', '企业页', '空 · 企业暂无可读披露内容',
@@ -505,36 +638,16 @@ S.append(screen('issuer-missing', '企业页', '企业不可读（不存在或�
 # 从代币详情质押分区进入的实际融资企业（本端无成功发行记录），定位到融资统计
 nd_fields = [('英文名称', 'Enterprise D Trading Co. <span class="src">运营维护</span><br>Enterprise D Trading Company Ltd. <span class="src">企业填写</span>'),
              ('注册国家或地区', '新加坡'), ('注册地址', '新加坡示例路 8 号（演示）')]
-nd_counts = ('<div class="panel"><div class="chart-h"><b>月度业务计数</b><span class="unit">笔 · 各项分别统计，不相加</span></div>'
-             + mini_counts(FIN_M, [('已成立项目数', [0, 1, 0, 0, 0, 0]), ('已发布需求数', [1, 0, 0, 1, 0, 0]), ('成功融资笔数', [0, 1, 0, 0, 1, 0])]) + '</div>')
-nd_meta = f'按 UTC 自然月 · 覆盖 {FIN_RANGE}'
-nd_link = '<a class="link" href="#/fin-detail-public">查看全部明细 →</a>'
 nd_ops = (f'<section class="sec">{sec_head("02 · OPERATIONS", "企业经营月度统计", "本企业与直接交易方")}'
           + state_box('暂无经营统计结果', '', empty=True) + '</section>')
-# v2.2：转到企业融资月度统计（DISC-04-F10）只向资金方提供，公众无法到达无发行记录的实际融资企业，只保留资金方画面 issuer-nonissuer-funder
+# 从代币进入后资格回退仍停留在丁，撤下受限角色和项目上下文。
 
 # 阶段 3（WS-760）：资金方从代币详情质押分区“查看 企业丁 企业融资月度统计”进入，同一企业的资金方画面
 ND = {'loan': [0, 1, 0, 0, 1, 0], 'prin': [0, 450000, 0, 0, 500000, 0], 'rp': [0, 0, 0, 90000, 90000, 90000],
       'ri': [0, 0, 0, 3150, 3150, 3150], 'out': [0, 450000, 450000, 360000, 770000, 680000], 'clr': [0] * 6,
       'disb': {'USDT': [0, 450000, 0, 0, 500000, 0]}}
-nd_kpis_f = ('<div class="hk"><span>成功发行笔数</span><b>0<small>笔</small></b><em>本端没有该企业的成功发行记录</em></div>'
-             f'<div class="hk"><span>成功融资笔数</span><b>{sum(ND["loan"])}<small>笔</small></b><em>{FIN_RANGE}（UTC）</em></div>'
-             f'<div class="hk"><span>成功融资本金</span><b>{money(sum(ND["prin"]))}<small>USDT</small></b><em>{FIN_RANGE}（UTC）</em></div>'
-             f'<div class="hk"><span>月末未偿本金 · {FIN_M[-1]}</span><b>{money(ND["out"][-1])}<small>USDT</small></b><em>月末当前逾期 0 笔</em></div>')
-nd_tiles = (f'<p class="cap">期间小计 {FIN_RANGE}（UTC）· 月末值取 {FIN_M[-1]}</p><div class="ctiles c4">'
-            f'<div class="kv"><span>成功融资本金</span><b>{money(sum(ND["prin"]))}<small>USDT</small></b></div>'
-            f'<div class="kv"><span>已还本金</span><b>{money(sum(ND["rp"]))}<small>USDT</small></b></div>'
-            f'<div class="kv"><span>已还利息</span><b>{money(sum(ND["ri"]))}<small>USDT</small></b></div>'
-            f'<div class="kv"><span>当月结清</span><b>0 笔</b></div>'
-            f'<div class="kv"><span>月末未偿本金</span><b>{money(ND["out"][-1])}<small>USDT</small></b></div>'
-            f'<div class="kv"><span>月末当前逾期</span><b>0 笔<small>0.00 USDT</small></b></div>'
-            f'<div class="kv multi span2"><span>实际放款金额 · 按结算币种</span><div><b>{money(sum(ND["disb"]["USDT"]))}<small>USDT</small></b></div></div></div>')
-nd_chart = ('<div class="chart-box"><div class="chart-h"><b>月度成功融资本金与已还本金</b>' + legend(('成功融资本金', 's1'), ('已还本金', 's2'))
-            + '<span class="unit">USDT</span></div>'
-            + bar_chart(FIN_M, [('成功融资本金', 's1', ND['prin']), ('已还本金', 's2', ND['rp'])], '企业丁成功融资本金与已还本金，按月，单位 USDT', 'USDT') + '</div>')
-nd_fin_f = (f'<section class="sec">{sec_head("01 · FINANCING", "企业融资月度统计", nd_meta, nd_link.replace("fin-detail-public", "fin-detail"))}'
-            f'<div class="pbar"><span>统计月份</span><span class="pselect">{FIN_RANGE}（UTC）</span></div>'
-            f'<div class="g2"><div class="panel">{nd_tiles}{nd_chart}</div>{nd_counts}</div></section>')
+ND.update(proj=[0, 1, 0, 0, 0, 0], dem=[1, 0, 0, 1, 0, 0], od=[(0, 0)] * 6, fix={})
+OTHER = Snapshot('d', '2026-11-30', '2026-12-01 10:00', ND, True)
 nd_pledge = ('<section class="sec">' + sec_head('03 · TOKENS &amp; PLEDGE', '代币与质押', '本企业作为实际融资企业的项目')
              + '<div class="g2 even"><div class="panel"><div class="chart-h"><b>企业代币统计</b></div>'
              + state_box('本端没有该企业的成功发行记录', '', empty=True) + '</div>'
@@ -543,58 +656,79 @@ nd_pledge = ('<section class="sec">' + sec_head('03 · TOKENS &amp; PLEDGE', '�
              + '</div></section>')
 S.append(screen('issuer-nonissuer-funder', '企业页', '从代币详情进入的实际融资企业 · 无发行记录 · 已连接',
                 page(hero(funder=True, name='企业丁（演示）', av='丁', eyebrow='ENTERPRISE · 实际融资企业',
-                            fields=nd_fields + [('企业编号', '<span class="mask">********0417</span>'), ('企业登记号码', '<span class="mask">*****7732</span>'), ('业务角色', '融资企业')], kpis=nd_kpis_f)
-                     + nd_fin_f + nd_ops + nd_pledge,
+                            fields=nd_fields + [('企业编号', '<span class="mask">********0417</span>'), ('企业登记号码', '<span class="mask">*****7732</span>'), ('业务角色', '融资企业')], x=OTHER)
+                     + fin_section(x=OTHER) + nd_ops + nd_pledge,
                      [('代币', 'tokens'), ('示例应收代币 A', 'token-funder'), ('企业丁（演示）', '')]),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
 
-# ======================= 完整月度统计表 =======================
-def fin_table(funder):
-    hdr1 = '<tr><th rowspan="2" class="stick">月份（UTC）</th><th colspan="3" class="grp">计数 · 笔</th>'
-    hdr2 = '<tr><th>已成立项目数</th><th>已发布需求数</th><th>成功融资笔数</th>'
-    if funder:
-        hdr1 += '<th colspan="5" class="grp">记账 · USDT</th><th colspan="2" class="grp">履约计数 · 笔</th><th colspan="2" class="grp">实际放款金额 · 按结算币种</th>'
-        hdr2 += ('<th>成功融资本金</th><th>已还本金</th><th>已还利息</th><th>月末未偿本金</th><th>月末当前逾期 · 未偿本金</th><th>月末当前逾期</th><th>当月结清</th>'
-                 '<th>USDT</th><th>USDC</th>')
-    hdr1 += '</tr>'
-    hdr2 += '</tr>'
-    rows = []
-    ncol = 4 + (9 if funder else 0)
-    for i, m in enumerate(FIN_M):
-        c = f'<td>{FIN["proj"][i]}</td><td>{FIN["dem"][i]}</td><td>{FIN["loan"][i]}</td>'
-        if funder:
-            n, a = FIN['od'][i]
-            c += (f'<td>{money(FIN["prin"][i])}</td><td>{money(FIN["rp"][i])}</td><td>{money(FIN["ri"][i])}</td><td>{money(FIN["out"][i])}</td>'
-                  f'<td>{money(a)}</td><td>{n}</td><td>{FIN["clr"][i]}</td>'
-                  f'<td>{money(FIN["disb"]["USDT"][i])}</td><td>{money(FIN["disb"]["USDC"][i])}</td>')
-        fix = f'<span class="fix">已更正 · {FIN["fix"][i]}{TZ8}</span>' if i in FIN['fix'] else ''   # 生成时间不展示；更正结果附来源给出的更正时间（P-06）
-        rows.append(f'<tr><th class="stick">{m}{fix}</th>{c}</tr>')
-    rows.reverse()
-    rows.insert(0, f'<tr class="pend"><th class="stick">2026-12</th><td colspan="{ncol - 1}">尚未形成</td></tr>')
-    # 期间合计：覆盖范围内各月均有结果
-    c = f'<td>{sum(FIN["proj"])}</td><td>{sum(FIN["dem"])}</td><td>{sum(FIN["loan"])}</td>'
-    if funder:
-        c += (f'<td>{money(sum(FIN["prin"]))}</td><td>{money(sum(FIN["rp"]))}</td><td>{money(sum(FIN["ri"]))}</td>'
-              f'<td><span class="eom">期末</span>{money(FIN["out"][-1])}</td><td><span class="eom">期末</span>{money(FIN["od"][-1][1])}</td><td><span class="eom">期末</span>{FIN["od"][-1][0]}</td>'
-              f'<td>{sum(FIN["clr"])}</td><td>{money(sum(FIN["disb"]["USDT"]))}</td><td>{money(sum(FIN["disb"]["USDC"]))}</td>')
-    foot = f'<tfoot><tr><th class="stick">合计 {FIN_M[0][2:]} — {FIN_M[-1][2:]}</th>{c}</tr></tfoot>'
-    return f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="企业融资月度统计完整表"><table class="mtable"><thead>{hdr1}{hdr2}</thead><tbody>{"".join(rows)}</tbody>{foot}</table></div>'
+S.append(screen('issuer-nonissuer', '企业页', '企业丁 · 资格变化后仅公开内容',
+                page(hero(False, OTHER, name='企业丁（演示）', av='丁', eyebrow='', fields=nd_fields)
+                     + fin_section(False, OTHER) + nd_ops
+                     + '<section class="sec">' + sec_head('03 · TOKENS &amp; PLEDGE','代币与质押','')
+                     + '<div class="g2 even"><div class="panel">' + state_box('本端没有该企业的成功发行记录', '', empty=True)
+                     + '</div><div class="panel">' + lock_panel('质押摘要') + '</div></div></section>',
+                     [('企业丁（演示）','')]), connect='issuer-connect'))
 
-def _rows_frame(ncol, body_for_month):
-    """经营明细表行：2026-12 尚未形成在最上，其后按月份倒序；2026-07 来源没有该月数据。"""
-    rows = [f'<tr class="pend mstart"><th class="stick">2026-12</th><td colspan="{ncol - 1}">尚未形成</td></tr>']
+# ======================= 完整月度统计表 =======================
+def fin_table(funder, x):
+    f = x.data
+    headers = ['已成立项目数','已发布需求数','成功融资笔数']
+    groups = [('计数 · 笔', 3)]
+    if funder:
+        groups += [('记账 · USDT', 5), ('履约计数 · 笔', 2), ('实际放款金额 · 按结算币种', len(f['disb']))]
+        headers += ['成功融资本金','已还本金','已还利息','未偿本金','逾期业务未偿本金','逾期笔数','当月结清', *f['disb']]
+    head = ('<tr><th rowspan="2" class="stick">月份（UTC）</th><th rowspan="2">统计截至日</th><th rowspan="2">结果类型</th>'
+            + ''.join(f'<th class="grp" colspan="{n}">{t}</th>' for t,n in groups) + '</tr><tr>'
+            + ''.join(f'<th>{t}</th>' for t in headers) + '</tr>')
+    def cells(i, total=False):
+        def val(series):
+            return sum(series) if total else series[i]
+        values = [val(f[k]) for k in ('proj','dem','loan')]
+        if funder:
+            end = '<span class="eom">期末</span>' if total else ''
+            principal = money(val(f['prin']))
+            if i == -1 and x.old_principal:
+                principal = '不完整' if total else principal + '<br>' + principal_note(x)
+            od = f['od'][i]
+            values += [principal, money(val(f['rp'])), money(val(f['ri'])), end + money(f['out'][i]),
+                       end + money(od[1]) if od else '暂时无法取得', end + str(od[0]) if od else '暂时无法取得',
+                       val(f['clr']), *[money(val(v)) for v in f['disb'].values()]]
+        return ''.join(f'<td>{v}</td>' for v in values)
+    rows = []
+    if x.closed and x.key != 'd':
+        rows.append(f'<tr class="pend"><th class="stick">2027-01</th><td colspan="{len(headers)+2}">尚未形成</td></tr>')
+    for i in range(-1, -len(x.months)-1, -1):
+        m = x.months[i]
+        date, kind = (x.through, x.kind) if i == -1 else (month_end(m), '整月')
+        fix = f['fix'].get(len(x.months)+i)
+        note = f'<span class="fix">已更正 · {fix}{TZ8}</span>' if fix else ''
+        if i == -1 and x.no_overdue and funder:
+            kind = '部分整月结果'
+        if i == -1 and x.stale:
+            kind = tag('未更新') + f'<span>{kind}</span>'
+        rows.append(f'<tr><th class="stick">{m}{note}</th><td>{date}</td><td>{kind}</td>{cells(i)}</tr>')
+    foot = f'<tfoot><tr><th class="stick">期间小计</th><td colspan="2">{x.period}</td>{cells(-1, True)}</tr></tfoot>'
+    return f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="企业融资月度统计完整表"><table class="mtable"><thead>{head}</thead><tbody>{"".join(rows)}</tbody>{foot}</table></div>'
+
+def _rows_frame(ncol, body_for_month, x, split=False):
+    rows = []
+    if x.closed:
+        rows.append(f'<tr class="pend mstart"><th class="stick">2027-01</th><td colspan="{ncol + 1}">尚未形成</td></tr>')
     for i in reversed(range(len(OPS_M))):
         m = OPS_M[i]
         if i == OPS_GAP:
-            rows.append(f'<tr class="gap mstart"><th class="stick">{m}</th><td colspan="{ncol - 1}">来源没有该月数据</td></tr>')
+            rows.append(f'<tr class="gap mstart"><th class="stick">{m}</th><td colspan="{ncol + 1}">来源没有该月数据</td></tr>')
         else:
-            rows.append(f'<tr class="mstart"><th class="stick">{m}</th>{body_for_month(i)}</tr>')
+            partial = m == '2026-12' and not x.closed
+            date = ('分来源' if split else '2026-12-28') if partial else month_end(m)
+            kind = '月内' if partial else '整月'
+            rows.append(f'<tr class="mstart"><th class="stick">{m}</th><td>{date}</td><td>{kind}</td>{body_for_month(i)}</tr>')
     return rows
 
-def stat_table(stat):
+def stat_table(stat, x):
     """一个金额统计项：月份 × 来源单据类型 × 币种（原币），另附当月折算 USD 合计。"""
     u = UNIT.get(stat)
-    h1, h2, ncol = '<tr><th rowspan="2" class="stick">月份</th>', '<tr>', 1
+    h1, h2, ncol = '<tr><th rowspan="2" class="stick">月份</th><th rowspan="2">统计截至日</th><th rowspan="2">结果类型</th>', '<tr>', 1
     for row in OPS[stat]:
         t = row[0]
         if row[1] == NA:
@@ -606,7 +740,7 @@ def stat_table(stat):
         h1 += f'<th colspan="{k}" class="grp">{t}</th>'
         h2 += (f'<th>{u}数</th>' if u else '') + ''.join(f'<th>{c}</th>' for c in cs)
         ncol += k
-    h1 += '<th rowspan="2" class="conv">当月合计<br>折算 USD</th></tr>'
+    h1 += '<th rowspan="2" class="conv">整月合计<br>折算 USD</th></tr>'
     h2 += '</tr>'
     ncol += 1
     def body(i):
@@ -620,67 +754,74 @@ def stat_table(stat):
             for cur in row[2]:
                 v = row[2][cur][i]
                 c += '<td><span class="na-t">—</span></td>' if v is None else f'<td>{money(v)}</td>'
+        if OPS_M[i] == '2026-12' and not x.closed:
+            return c + '<td class="conv"><span class="na-t">—</span></td>'
         v = conv(stat, i)
         c += (f'<td class="conv"><span class="na-t">缺少 {"、".join(v[1])} 汇率</span></td>' if isinstance(v, tuple) else f'<td class="conv">{usd(v)}</td>')
         return c
-    rows = _rows_frame(ncol, body)
+    rows = _rows_frame(ncol, body, x, split=x is SPLIT and stat == "销售")
     return (f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="{stat} 完整月度统计表"><table class="mtable"><thead>{h1}{h2}</thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
-def cust_table():
-    h1 = '<tr><th rowspan="2" class="stick">月份</th>' + ''.join(f'<th colspan="{len(v)}" class="grp">{k} · 家</th>' for k, v in CUST.items()) + '</tr>'
+def cust_table(x):
+    h1 = '<tr><th rowspan="2" class="stick">月份</th><th rowspan="2">统计截至日</th><th rowspan="2">结果类型</th>' + ''.join(f'<th colspan="{len(v)}" class="grp">{k} · 家</th>' for k, v in CUST.items()) + '</tr>'
     h2 = '<tr>' + ''.join(f'<th>{t}</th>' for v in CUST.values() for t, _ in v) + '</tr>'
     ncol = 1 + sum(len(v) for v in CUST.values())
-    rows = _rows_frame(ncol, lambda i: ''.join(f'<td>{vs[i]}</td>' for v in CUST.values() for _, vs in v))
+    rows = _rows_frame(ncol, lambda i: ''.join(f'<td>{vs[i]}</td>' for v in CUST.values() for _, vs in v), x)
     return (f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="客户数与供应商数完整月度统计表"><table class="mtable"><thead>{h1}{h2}</thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
-def rate_table():
+def rate_table(x):
     cs = ['CNY', 'NGN']
-    h1 = '<tr><th rowspan="2" class="stick">月份</th>' + ''.join(f'<th colspan="2" class="grp">{c} → USD</th>' for c in cs) + '</tr>'
+    h1 = '<tr><th rowspan="2" class="stick">月份</th><th rowspan="2">统计截至日</th><th rowspan="2">结果类型</th>' + ''.join(f'<th colspan="2" class="grp">{c} → USD</th>' for c in cs) + '</tr>'
     h2 = '<tr>' + '<th>汇率</th><th>汇率日期</th>' * len(cs) + '</tr>'
     rows = []
     for i in reversed(range(len(OPS_M))):
         m = OPS_M[i]
+        if m == '2026-12' and not x.closed:
+            continue
         if i == OPS_GAP:
-            rows.append(f'<tr class="gap mstart"><th class="stick">{m}</th><td colspan="{2 * len(cs)}">来源没有该月数据，不折算</td></tr>')
+            rows.append(f'<tr class="gap mstart"><th class="stick">{m}</th><td colspan="{2 * len(cs) + 2}">来源没有该月数据，不折算</td></tr>')
             continue
         c = ''
         for cur in cs:
             r = RATES[m].get(cur)
             c += '<td colspan="2" class="l"><span class="na-t">取不到汇率</span></td>' if r is None else f'<td>{r[0]}</td><td class="t-gen">{r[1]}</td>'
-        rows.append(f'<tr class="mstart"><th class="stick">{m}</th>{c}</tr>')
+        rows.append(f'<tr class="mstart"><th class="stick">{m}</th><td>{month_end(m)}</td><td>整月</td>{c}</tr>')
     return (f'<div class="tbl-wrap" tabindex="0" role="region" aria-label="折算 USD 所用汇率"><table class="mtable rates"><thead>{h1}{h2}</thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
-def ops_detail_body(funder):
+def ops_detail_body(funder, x):
     blocks = []
     if funder:
         for g, items in OPS_GROUPS:
             blocks.append(f'<h2 class="dgrp">{g}</h2>')
             for st in items:
                 types = '、'.join(r[0] + ('（无发票层，不适用）' if r[1] == NA else '') for r in OPS[st])
-                blocks.append(f'<div class="panel tbl-panel"><div class="tbl-h"><h3>{st}</h3><span>来源单据类型：{types} · 金额为原币</span></div>{stat_table(st)}</div>')
+                if x is SPLIT and st == '销售':
+                    types = '12 月主合同截至 2026-12-27，外销订单截至 2026-12-28'
+                blocks.append(f'<div class="panel tbl-panel"><div class="tbl-h"><h3>{st}</h3><span>来源单据类型：{types} · 金额为原币</span></div>{stat_table(st, x)}</div>')
     blocks.append('<h2 class="dgrp">往来方</h2>' if funder else '')
     blocks.append('<div class="panel tbl-panel"><div class="tbl-h"><h3>客户数与供应商数</h3><span>按月份 × 来源单据类型，不按币种拆分，不跨月、不跨来源单据类型相加</span></div>'
-                  + cust_table() + '</div>')
+                  + cust_table(x) + '</div>')
     if funder:
         blocks.append('<h2 class="dgrp">折算依据</h2><div class="panel tbl-panel"><div class="tbl-h"><h3>月末汇率</h3>'
-                      f'<span>汇率来源 {RATE_SRC} · 1 单位原币折合 USD · USD 按 1 · 月末无公布时取之前最近一次</span></div>'
-                      + rate_table() + '<p class="note">2026-05 取不到 NGN 汇率，该月含 NGN 的统计项不形成折算 USD，原币照常展示。</p></div>')
+                      f'<span>汇率来源 {RATE_SRC} · 1 单位原币折合 USD · USD 按 1 · 月末无公布时取当月此前最近一次</span></div>'
+                      + rate_table(x) + '<p class="note">2026-05 取不到 NGN 汇率，该月含 NGN 的统计项不形成折算 USD，原币照常展示。</p></div>')
     return ''.join(blocks)
 
-def detail_page(kind, funder, back, top='', note=''):
+def detail_page(kind, funder, back, top='', note='', x=DAILY):
+    name = '企业丁（演示）' if x.key == 'd' else '企业甲（演示）'
     if kind == 'fin':
         title = '企业融资月度统计 · 全部明细'
-        meta = (f'<span>企业甲（演示）</span><span>覆盖 {FIN_RANGE}</span><span>按 UTC 自然月</span><span>本金以 USDT 记账，实际放款按结算币种</span>')
-        table = fin_table(funder)
-        foot = '2026-10 的结果已由来源重新提供，显示更正后的值。'
+        meta = f'<span>{name}</span><span>{x.meta(funder)}</span>'
+        table = fin_table(funder, x)
+        foot = fin_notice(x) if funder or x.stale else ''
         crumb = '融资统计全部明细'
     else:
         title = '企业经营月度统计 · 全部明细'
-        meta = (f'<span>企业甲（演示）</span><span>覆盖 {OPS_RANGE}</span><span>按单据日期所属自然月（UTC+08:00）</span>'
-                + (f'<span>金额为原币，折算 USD 按月末汇率</span>' if funder else ''))
+        meta = (f'<span>{name}</span><span>按单据日期所属自然月（UTC+08:00）</span><span>{ops_meta(x)}</span>'
+                + ('<span>金额为原币，折算 USD 按月末汇率</span>' if funder else ''))
         table = None
         foot = '覆盖范围内含无数据月份，不形成合计。'
         crumb = '经营统计全部明细'
@@ -689,10 +830,29 @@ def detail_page(kind, funder, back, top='', note=''):
         what = '金额与履约项' if kind == 'fin' else '发票、回款与付款，销售与采购的笔数与金额'
         lockbar = (f'<div class="lock-bar">{ic("i-lock", "ic lk")}<span><b>{what}</b>：权限不足</span>'
                    f'<a class="pill solid" href="{note or "#/issuer-connect"}">{"查看当前身份" if note else "连接钱包"}</a></div>')
+    path = [('代币', 'tokens'), ('示例应收代币 A', 'token-funder')] if x.key == 'd' else [('发行企业', 'issuers')]
+    if x is OTHER and not funder:
+        path = []
+    info = f'<p class="note">{foot}</p>' if foot else ''
     body = (f'<div class="page-head"><div><h1>{title}</h1><p class="d-meta">{meta}</p></div></div>'
-            + (f'{lockbar}<div class="panel tbl-panel">{table}<p class="note">{foot}</p></div>' if table is not None
-               else f'{lockbar}<div class="dstack">{ops_detail_body(funder)}<p class="note">{foot}</p></div>'))
-    return top + f'<div class="wrap page">{crumbs(("发行企业", "issuers"), ("企业甲（演示）", back), (crumb, ""))}{body}</div>'
+            + (f'{lockbar}<div class="panel tbl-panel">{table}{info}</div>' if table is not None
+               else f'{lockbar}<div class="dstack">{ops_detail_body(funder, x)}<p class="note">{foot}</p></div>'))
+    return top + f'<div class="wrap page">{crumbs(*path, (name, back), (crumb, ""))}{body}</div>'
+
+for x, label in STAGES + [(OTHER, '企业丁 · 实际融资企业')]:
+    back = 'issuer-nonissuer-funder' if x is OTHER else 'issuer-' + x.key
+    for key, group in [('fin','企业融资月度统计 · 全部明细'), ('ops','企业经营月度统计 · 全部明细')]:
+        if x is OTHER and key == 'ops':
+            continue
+        if x is not OTHER and (x.closed or x.stale):
+            S.append(screen(key + '-detail-' + x.key + '-public', group,
+                            label + ' · 资格变化',
+                            detail_page(key, False, back + '-public', x=x), connect='issuer-connect'))
+        S.append(screen(key + '-detail-' + x.key, group, label, detail_page(key, True, back, x=x),
+                        wallet=WALLET, wallet_panel='issuer-wallet'))
+
+S.append(screen('fin-detail-d-public', '企业融资月度统计 · 全部明细', '企业丁 · 资格变化后仅公开计数',
+                detail_page('fin', False, 'issuer-nonissuer', x=OTHER), connect='issuer-connect'))
 
 S.append(screen('fin-detail', '企业融资月度统计 · 全部明细', '已连接 · 可查看全部', detail_page('fin', True, 'issuer-funder'),
                 wallet=WALLET, wallet_panel='issuer-wallet'))
